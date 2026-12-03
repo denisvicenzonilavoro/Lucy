@@ -263,6 +263,15 @@ enum ProvaNucleoVera {
         let scelto = (try? JSONDecoder().decode(ImpostazioniVera.self, from: Data(#"{"modelloLocale":"gemma4:e4b","fornitore":"sconosciuto","ragionamento":9}"#.utf8))) ?? ImpostazioniVera()
         controlla(scelto.modelloLocale == "gemma4:e4b" && scelto.fornitore == .ollama && scelto.ragionamento == .automatico,
                   "Lucy: un modello scelto a mano resta; valori sconosciuti tornano ai predefiniti")
+        // Mistral in cloud tolto dall'app (decisione dell'utente del 3 dicembre 2026): chi l'aveva scelto torna al modello
+        // del Mac senza perdere il resto delle impostazioni, e il modello di Mistral in cloud non si salva più
+        let exMistral = try? JSONDecoder().decode(ImpostazioniVera.self, from: Data(#"{"fornitore":"mistral","modelloMistral":"mistral-small-latest","modelloLocale":"gemma4:e4b","prontaAllAvvio":false}"#.utf8))
+        controlla(exMistral?.fornitore == .ollama && exMistral?.modelloLocale == "gemma4:e4b" && exMistral?.prontaAllAvvio == false,
+                  "Lucy: chi aveva Mistral in cloud torna al modello del Mac e tiene le altre impostazioni")
+        controlla(!TipoFornitore.allCases.map(\.rawValue).contains("mistral"), "Lucy: Mistral in cloud non è più tra i fornitori")
+        let exMistralSalvate = exMistral.flatMap { try? JSONEncoder().encode($0) }.map { String(decoding: $0, as: UTF8.self) } ?? "{}"
+        controlla(!exMistralSalvate.contains("modelloMistral") && !exMistralSalvate.contains("-latest"),
+                  "Lucy: il modello di Mistral in cloud non si salva più nell'archivio")
         var nuove = ImpostazioniVera()
         nuove.fornitore = .compatibileOpenAI
         nuove.modello = "qwen3.5-4b-mlx"
@@ -411,6 +420,11 @@ extension ProvaNucleoVera {
         controlla(BustaPonte.apri(sigillata, altra) == nil, "Ponte: con un altro codice la busta non si apre")
         controlla(BustaPonte.apri(sigillata, k, adesso: Date().addingTimeInterval(600)) == nil, "Ponte: una busta vecchia non vale (niente richieste rimandate)")
         controlla(!String(decoding: sigillata, as: UTF8.self).contains("api/chat"), "Ponte: il contenuto della busta non si legge in chiaro")
+        // Un Mac non ancora aggiornato che aveva Mistral in cloud (tolto il 3 dicembre 2026): il telefono legge ancora il
+        // suo stato e lo tratta come Ollama
+        let statoExMistral = try? JSONDecoder().decode(StatoPonte.self, from: Data(#"{"pronto":true,"fornitore":"mistral","modello":"mistral-small-latest","mac":"Mac"}"#.utf8))
+        controlla(statoExMistral?.fornitore == .ollama && statoExMistral?.pronto == true,
+                  "Ponte: lo stato di un Mac che aveva Mistral in cloud si legge ancora, come Ollama")
         #if os(macOS)
         let configurazione = URLSessionConfiguration.ephemeral
         configurazione.protocolClasses = [ServerFinto.self]

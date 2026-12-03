@@ -259,13 +259,11 @@ enum IndirizzoLocale {
     }
 }
 
-/// Quale fornitore usa Vera (Impostazioni › Vera).
+/// Quale fornitore usa Vera (Impostazioni › Vera): sempre un modello sul Mac.
 enum TipoFornitore: String, Codable, CaseIterable, Identifiable {
     case ollama
     /// MLX, llama.cpp, LM Studio: /v1/chat/completions.
     case compatibileOpenAI
-    /// Mistral in cloud con la chiave dell'utente (25 novembre 2026, FornitoreMistral.swift): le domande escono dal Mac.
-    case mistral
 
     var id: String { rawValue }
 
@@ -273,8 +271,14 @@ enum TipoFornitore: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .ollama: return "Ollama"
         case .compatibileOpenAI: return "Compatibile OpenAI"
-        case .mistral: return "Mistral in cloud"
         }
+    }
+
+    /// Un valore che Lucy non conosce più torna a Ollama sul Mac, senza rendere illeggibile ciò che lo contiene
+    /// (archivio, backup, stato del ponte): per esempio «mistral», Mistral in cloud tolto dall'app il 3 dicembre 2026.
+    init(from decoder: Decoder) throws {
+        let valore = try decoder.singleValueContainer().decode(String.self)
+        self = TipoFornitore(rawValue: valore) ?? .ollama
     }
 }
 
@@ -314,9 +318,6 @@ enum FornitoriVera {
             return FornitoreOllama(indirizzo: vera.indirizzoLocale, modello: vera.modelloLocale.trimmingCharacters(in: .whitespaces), sessione: sessione)
         case .compatibileOpenAI:
             return FornitoreCompatibileOpenAI(indirizzo: vera.indirizzoCompatibile, modello: vera.modelloCompatibile.trimmingCharacters(in: .whitespaces), sessione: sessione)
-        case .mistral:
-            let m = vera.modelloMistral.trimmingCharacters(in: .whitespaces)
-            return FornitoreMistral(modello: m.isEmpty ? FornitoreMistral.modelloPredefinito : m, sessione: sessione)
         }
     }
 }

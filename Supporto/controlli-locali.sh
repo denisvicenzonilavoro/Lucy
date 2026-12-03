@@ -74,6 +74,12 @@ fi
 if grep -n 'NSPhotoLibraryAddUsageDescription\|NSPhotoLibraryUsageDescription' Supporto/iOS/Info.plist; then
   errore "Prisma non chiede l'accesso al Rullino"
 fi
+
+# L'assistente Lucy solo in locale (decisione dell'utente del 3 dicembre 2026: Mistral in cloud tolto dall'app):
+# nessun servizio di intelligenza artificiale in cloud nel codice
+if grep -rnE 'api\.mistral\.ai|console\.mistral\.ai|FornitoreMistral|PortachiaviMistral|api\.openai\.com|api\.anthropic\.com|generativelanguage\.googleapis\.com' Sources; then
+  errore "L'assistente Lucy lavora solo in locale: niente servizi di intelligenza artificiale in cloud"
+fi
 echo "✓ Privacy: nessun uso vietato"
 
 if [ "${1:-}" = "--statici" ]; then
