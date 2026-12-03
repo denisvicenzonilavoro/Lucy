@@ -71,8 +71,8 @@ struct ModificatoreCarattereApple: ViewModifier {
         let c = carattere.scalato(scala)
         return content
             .font(c.font(documento: paginaSuCarta, grassetto: leggibilita == .bold))
-            .tracking(c.tracking)
-            .lineSpacing(c.spazioRighe(documento: paginaSuCarta))
+            .tracking(c.spaziatura(documento: paginaSuCarta))
+            .lineSpacing(c.spazioRighe)
             .textCase(c.maiuscolo ? .uppercase : nil)
     }
 }

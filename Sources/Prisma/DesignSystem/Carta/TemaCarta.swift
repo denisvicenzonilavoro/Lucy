@@ -277,12 +277,13 @@ enum TemaCarta {
         Tema.Stile.usaCarta && disegno == .serif && !documento && CaratteriCarta.registrati
     }
 
-    /// Lo spazio da aggiungere fra le righe di un testo in Newsreader senza interlinea propria, perché vada a capo
-    /// con il ritmo di New York e SF: la loro riga è alta 1,2 volte il corpo, quella di Newsreader 1,0. 0 per ogni
-    /// testo che non è in Newsreader. `dimensione` è quella finale.
-    static func compensoRighe(dimensione: CGFloat, disegno: Font.Design, documento: Bool = false) -> CGFloat {
-        guard newsreader(disegno, documento: documento) else { return 0 }
-        return dimensione * (Tema.Apple.Carattere.interlineaSistema - CaratteriCarta.interlineaNaturale)
+    /// La spaziatura delle lettere di un numero: in Newsreader non più stretta di `CaratteriCarta.spaziaturaMinimaCifre`
+    /// del corpo (la coda del 2 toccava il 4), per ogni altro carattere quella chiesta. `dimensione` è quella del
+    /// corpo disegnato.
+    static func spaziaturaCifre(_ spaziatura: CGFloat, dimensione: CGFloat, disegno: Font.Design,
+                                documento: Bool = false) -> CGFloat {
+        guard newsreader(disegno, documento: documento) else { return spaziatura }
+        return max(spaziatura, dimensione * CaratteriCarta.spaziaturaMinimaCifre)
     }
 
     /// L'unico punto in cui nascono i caratteri dello stile Carta (`TestoCarta`, `Tema.Apple.Carattere`,

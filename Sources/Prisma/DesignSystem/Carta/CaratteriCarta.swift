@@ -5,7 +5,10 @@ import SwiftUI
 /// Newsreader, il serif dello stile Carta per titoli, numeri grandi e frasi di Lucy (scelta dell'utente del
 /// 3 dicembre 2026, al posto di New York). È il carattere del marchio e di Lucy AI: Production Type per Google Fonts,
 /// SIL Open Font License 1.1 (testo in Risorse/Caratteri/OFL.txt, che viaggia con l'app come chiede la licenza).
-/// I due file variabili (assi peso e dimensione ottica) stanno in Risorse/Caratteri così come sono stati pubblicati.
+/// I due file variabili (assi peso e dimensione ottica) stanno in Risorse/Caratteri come sono stati pubblicati, con una
+/// sola modifica: la riga ha le misure di New York (ascendente 0,952 e discendente 0,241 del corpo, al posto di 0,735 e
+/// 0,265), così ogni testo occupa lo spazio di prima e le schermate restano impaginate come prima. Le lettere non
+/// cambiano. La scrive `Supporto/caratteri/metriche-newsreader.py`, da rilanciare se si aggiornano i file.
 ///
 /// Si registrano da codice, solo per Lucy (`.process`), all'avvio (`PrismaApp.init`, `PrismaAppMobile.init`) o al
 /// primo carattere chiesto: la cartella delle risorse cambia fra Mac, iPhone e iPad, quindi niente Info.plist.
@@ -25,9 +28,11 @@ enum CaratteriCarta {
     static let otticaMinima: CGFloat = 6
     static let otticaMassima: CGFloat = 72
 
-    /// Altezza naturale della riga in multipli del corpo: ascendente 1470 + discendente 530 su 2000 unità, senza
-    /// spazio in più (SF e New York stanno intorno a 1,2). Serve a tradurre l'interlinea CSS del template.
-    static let interlineaNaturale: CGFloat = 1.0
+    /// Quanto si possono stringere le cifre, in frazioni del corpo: la spaziatura negativa del tema era pensata per
+    /// New York, e in Newsreader la coda del 2 toccava il 4 («10:24», «1.124.350 €»). A −0,01 il 2 e il 4 restano
+    /// staccati di 2-5 punti (misurati con SwiftUI da 36 a 128 punti) e i numeri restano compatti come nel template;
+    /// le cifre strette meno di così non cambiano.
+    static let spaziaturaMinimaCifre: CGFloat = -0.01
 
     /// Quanti caratteri già pronti si tengono in memoria: dimensioni del tema per tre scale del testo e pochi pesi
     /// ne fanno qualche centinaio; oltre il tetto si ricomincia da zero.

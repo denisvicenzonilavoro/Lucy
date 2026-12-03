@@ -155,8 +155,10 @@ struct TreLivelliVeraVista: View {
         .padding(T.paddingCarta)
         .frame(maxWidth: T.larghezzaCarta, minHeight: T.altezzaMinimaCarta, alignment: .topLeading)
         .superficieApple(Tema.Apple.Superficie.carta, raggio: T.raggioCarta)
-        // La carta resta chiara anche con l'app in scuro (PDF e anteprime: mai vetro)
+        // La carta resta chiara anche con l'app in scuro (PDF e anteprime: mai vetro), e i serif restano in New York
+        // come nel PDF salvato con «Salva nei Documenti» (con lo stile Carta a schermo sarebbero in Newsreader)
         .environment(\.colorScheme, .light)
+        .environment(\.paginaSuCarta, true)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 

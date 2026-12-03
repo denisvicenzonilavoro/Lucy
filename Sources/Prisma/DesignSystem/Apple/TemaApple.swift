@@ -711,17 +711,18 @@ extension Tema.Apple {
             TemaCarta.newsreader(disegnoScelto.0, documento: documento)
         }
 
-        /// Spazio fra le righe per avvicinare l'interlinea CSS (mai negativo).
-        var spazioRighe: CGFloat { spazioRighe(documento: false) }
+        /// Spazio fra le righe per avvicinare l'interlinea CSS (mai negativo). Newsreader ha la riga di New York, quindi
+        /// vale lo stesso conto per tutti i caratteri.
+        var spazioRighe: CGFloat {
+            guard let i = interlinea else { return 0 }
+            return max(0, misura * (i - Self.interlineaSistema))
+        }
 
-        /// Lo spazio fra le righe sull'altezza naturale del carattere vero: 1,0 per Newsreader, 1,2 per SF e New York.
-        /// Senza interlinea propria Newsreader va a capo con il ritmo di New York (`TemaCarta.compensoRighe`).
-        func spazioRighe(documento: Bool) -> CGFloat {
-            guard let i = interlinea else {
-                return TemaCarta.compensoRighe(dimensione: misura, disegno: disegnoScelto.0, documento: documento)
-            }
-            let naturale = inNewsreader(documento: documento) ? CaratteriCarta.interlineaNaturale : Self.interlineaSistema
-            return max(0, misura * (i - naturale))
+        /// La spaziatura delle lettere disegnata: quella del tema, ma in Newsreader le cifre non si stringono oltre
+        /// il limite (`TemaCarta.spaziaturaCifre`). Sulla carta, in New York, come prima.
+        func spaziatura(documento: Bool = false) -> CGFloat {
+            guard tabellare else { return tracking }
+            return TemaCarta.spaziaturaCifre(tracking, dimensione: misura, disegno: disegnoScelto.0, documento: documento)
         }
 
         /// Disegno e peso con lo stile attivo, scelti sulla dimensione del tema (non su quella ingrandita).

@@ -120,9 +120,20 @@ enum ProvaTemaCarta {
         verifica("Newsreader: dimensione ottica al massimo 72", variazione(enorme, CaratteriCarta.asseOttica), 72, tolleranza: 0.5)
         verifica.vero("Newsreader: cifre tutte larghe uguali (contachilometri)",
                       abs(larghezza("1.111", tondo) - larghezza("8.888", tondo)) < 0.01)
-        let naturale = (CTFontGetAscent(tondo) + CTFontGetDescent(tondo) + CTFontGetLeading(tondo)) / CTFontGetSize(tondo)
-        verifica("Newsreader: interlinea naturale come il file", Double(naturale),
-                 Double(CaratteriCarta.interlineaNaturale), tolleranza: 0.01)
+        // La riga è quella di New York (Supporto/caratteri/metriche-newsreader.py): ogni testo in Newsreader occupa
+        // lo spazio che occupava in New York, sopra la prima riga e fra una riga e l'altra
+        for (nome, font) in [("tondo", tondo), ("corsivo", corsivo), ("tondo enorme", enorme)] {
+            let corpo = CTFontGetSize(font)
+            guard let serif = newYork(corpo) else {
+                verifica.vero("Newsreader: New York per il confronto della riga", false)
+                continue
+            }
+            verifica("Newsreader: ascendente del \(nome) come New York", Double(CTFontGetAscent(font) / corpo),
+                     Double(CTFontGetAscent(serif) / corpo), tolleranza: 0.002)
+            verifica("Newsreader: discendente del \(nome) come New York", Double(CTFontGetDescent(font) / corpo),
+                     Double(CTFontGetDescent(serif) / corpo), tolleranza: 0.002)
+            verifica.vero("Newsreader: nessuno spazio in più fra le righe del \(nome)", CTFontGetLeading(font) == 0)
+        }
         // «Testo in grassetto» (iPad): due gradini di peso in più, al massimo 800
         let forte = CaratteriCarta.ctFont(dimensione: 20, peso: .regular, corsivo: false, cifre: false, forte: true)
         let fortissimo = CaratteriCarta.ctFont(dimensione: 20, peso: .heavy, corsivo: false, cifre: false, forte: true)
@@ -153,36 +164,56 @@ enum ProvaTemaCarta {
         verifica.vero("Newsreader: con il testo grande la lettera resta serif",
                       Car(dimensione: 17, peso: .regular, disegno: .serif).scalato(1.12).inNewsreader())
         verifica("Newsreader: la scala ingrandisce la misura", Double(Car.corpo.scalato(1.25).misura), 17.5, tolleranza: 0.001)
-        // Senza interlinea propria le righe in Newsreader tengono il ritmo di New York (1,2 del corpo, non 1,0)
-        verifica("Newsreader: un titolo su più righe tiene il ritmo di prima", Double(Car.titoloFinestra.spazioRighe),
-                 17 * (Double(Car.interlineaSistema) - Double(CaratteriCarta.interlineaNaturale)), tolleranza: 0.001)
-        verifica("Newsreader: compenso delle righe di una frase serif da 20", Double(TemaCarta.compensoRighe(dimensione: 20, disegno: .serif)),
-                 20 * (Double(Car.interlineaSistema) - Double(CaratteriCarta.interlineaNaturale)), tolleranza: 0.001)
-        verifica.vero("Newsreader: nessun compenso per SF Pro e sulla carta",
-                      TemaCarta.compensoRighe(dimensione: 20, disegno: .default) == 0
-                          && TemaCarta.compensoRighe(dimensione: 20, disegno: .serif, documento: true) == 0)
-        verifica("Newsreader: interlinea della frase di Lucy sulla sua altezza naturale",
-                 Double(Car.fraseVera.spazioRighe), 19 * (1.3 - Double(CaratteriCarta.interlineaNaturale)), tolleranza: 0.001)
-        verifica("Newsreader: le righe della risposta della mini Lucy tengono il ritmo di SF",
-                 Double(Tema.Misura.MiniVera.interlineaRisposta),
-                 Double(Tema.Misura.MiniVera.interlinea / 2)
-                     + Double(Tema.Testo.MiniVera.corpoFraseLucy * Tipo.fattore)
-                     * (Double(Car.interlineaSistema) - Double(CaratteriCarta.interlineaNaturale)),
-                 tolleranza: 0.001)
+        // Con la riga di New York le righe in Newsreader vanno a capo con il ritmo di prima, senza spazio aggiunto
+        verifica.vero("Newsreader: un titolo su più righe senza spazio aggiunto fra le righe",
+                      Car.titoloFinestra.spazioRighe == 0)
+        verifica("Newsreader: interlinea della frase di Lucy come in New York",
+                 Double(Car.fraseVera.spazioRighe), 19 * (1.3 - Double(Car.interlineaSistema)), tolleranza: 0.001)
+        // Le cifre non si stringono oltre il limite: con la spaziatura del tema la coda del 2 toccava il 4
+        let limite = Double(CaratteriCarta.spaziaturaMinimaCifre)
+        verifica("Newsreader: le cifre dell'orologio si stringono al più fino al limite",
+                 Double(Car.oraBlocco.spaziatura()), 128 * limite, tolleranza: 0.001)
+        verifica("Newsreader: il numero grande ingrandito si stringe al più fino al limite",
+                 Double(Car.numeroGrande.scalato(1.12).spaziatura()), 62 * 1.12 * limite, tolleranza: 0.001)
+        verifica.vero("Newsreader: le cifre poco strette tengono la spaziatura del tema",
+                      Car(dimensione: 22, peso: .bold, tracking: -0.2, tabellare: true).spaziatura() == -0.2)
+        verifica("Newsreader: il limite delle cifre è −0,01 del corpo", limite, -0.01, tolleranza: 0.000_1)
+        verifica("Newsreader: anche il numero del giorno del Foglio si stringe al più fino al limite",
+                 Double(TemaCarta.spaziaturaCifre(-2, dimensione: 64, disegno: .serif)), 64 * limite, tolleranza: 0.001)
+        verifica.vero("Newsreader: le cifre in SF e sulla carta tengono la spaziatura chiesta",
+                      TemaCarta.spaziaturaCifre(-2, dimensione: 64, disegno: .default) == -2
+                          && TemaCarta.spaziaturaCifre(-2, dimensione: 64, disegno: .serif, documento: true) == -2)
+        verifica.vero("Newsreader: i titoli senza cifre tengono la spaziatura del tema",
+                      Car(dimensione: 40, peso: .bold, tracking: -2).spaziatura() == -2)
+        verifica.vero("Newsreader: sulla carta le cifre restano strette come in New York",
+                      Car.oraBlocco.spaziatura(documento: true) == Car.oraBlocco.tracking)
 
         Tema.Stile.attivo = .apple
         verifica.vero("Newsreader: con il tema Apple mai", !TemaCarta.newsreader(.serif))
         verifica.vero("Newsreader: sull'iPhone le bolle di Lucy restano come i messaggi",
                       !Tema.Apple.Vera.Bolla.messaggioLucy.inNewsreader()
                           && Tema.Apple.Vera.Bolla.messaggioLucy.dimensione == Tema.Apple.Vera.Bolla.messaggio.dimensione)
-        verifica.vero("Newsreader: con il tema Apple nessun compenso delle righe",
-                      Car.titoloFinestra.spazioRighe == 0 && TemaCarta.compensoRighe(dimensione: 20, disegno: .serif) == 0
-                          && Tema.Misura.MiniVera.interlineaRisposta == Tema.Misura.MiniVera.interlinea / 2)
+        verifica.vero("Newsreader: con il tema Apple le cifre si stringono come prima",
+                      Car.oraBlocco.spaziatura() == Car.oraBlocco.tracking
+                          && TemaCarta.spaziaturaCifre(-2, dimensione: 64, disegno: .serif) == -2)
         verifica("Newsreader: con il tema Apple l'interlinea resta quella di SF",
                  Double(Car.fraseVera.spazioRighe), 19 * (1.3 - Double(Car.interlineaSistema)), tolleranza: 0.001)
     }
 
     private static func nomePostScript(_ font: CTFont) -> String { CTFontCopyPostScriptName(font) as String }
+
+    /// New York, il serif di sistema, al corpo dato: il confronto per la riga di Newsreader.
+    private static func newYork(_ corpo: CGFloat) -> CTFont? {
+        #if os(macOS)
+        let base = NSFont.systemFont(ofSize: corpo).fontDescriptor
+        guard let serif = base.withDesign(.serif) else { return nil }
+        return NSFont(descriptor: serif, size: corpo).map { $0 as CTFont }
+        #else
+        let base = UIFont.systemFont(ofSize: corpo).fontDescriptor
+        guard let serif = base.withDesign(.serif) else { return nil }
+        return UIFont(descriptor: serif, size: corpo) as CTFont
+        #endif
+    }
 
     private static func variazione(_ font: CTFont, _ asse: UInt32) -> Double {
         let valori = CTFontCopyVariation(font) as? [NSNumber: NSNumber] ?? [:]

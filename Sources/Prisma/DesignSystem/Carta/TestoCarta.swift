@@ -29,17 +29,9 @@ private struct ModificatoreTestoCarta: ViewModifier {
     @Environment(\.prismaScalaTesto) private var scala
     @Environment(\.paginaSuCarta) private var paginaSuCarta
     @Environment(\.legibilityWeight) private var leggibilita
-    /// Lo spazio fra le righe chiesto da chi usa il carattere (`.lineSpacing` fuori da `.fontCarta`).
-    @Environment(\.lineSpacing) private var spazioRighe
 
     func body(content: Content) -> some View {
-        // In Newsreader la riga è più bassa di New York: il compenso tiene il ritmo di prima, anche sopra a un
-        // `.lineSpacing` scritto nella vista (0 per ogni altro carattere, che resta com'era)
-        let compenso = TemaCarta.compensoRighe(dimensione: testo.dimensione * scala, disegno: testo.disegno,
-                                               documento: paginaSuCarta)
-        return content
-            .font(testo.font(scala, documento: paginaSuCarta, grassetto: leggibilita == .bold))
-            .lineSpacing(spazioRighe + compenso)
+        content.font(testo.font(scala, documento: paginaSuCarta, grassetto: leggibilita == .bold))
     }
 }
 
