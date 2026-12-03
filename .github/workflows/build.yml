@@ -207,6 +207,15 @@ jobs:
             exit 1
           fi
 
+      - name: Privacy dell'assistente (solo in locale)
+        run: |
+          # Decisione dell'utente del 3 dicembre 2026: Mistral in cloud tolto dall'app, l'assistente Lucy lavora solo in
+          # locale (Ollama o un server compatibile OpenAI sul Mac). Nessun servizio di intelligenza artificiale in cloud.
+          if grep -rnE 'api\.mistral\.ai|console\.mistral\.ai|FornitoreMistral|PortachiaviMistral|api\.openai\.com|api\.anthropic\.com|generativelanguage\.googleapis\.com' Sources; then
+            echo "::error::L'assistente Lucy lavora solo in locale: niente servizi di intelligenza artificiale in cloud"
+            exit 1
+          fi
+
       - name: Verifica Prisma.app
         # Tutte le prove senza Metal (fermo-immagine): sulla GPU virtuale del runner Metal ferma il processo con
         # un'asserzione interna («Target device architecture is nil»). Sul Mac dell'utente la variabile non c'è.
