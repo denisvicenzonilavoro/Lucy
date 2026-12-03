@@ -826,8 +826,10 @@ final class TavoloMac: ObservableObject {
         contesto.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 1))
         contesto.fill(CGRect(x: 0, y: 0, width: w, height: h))
         contesto.scaleBy(x: scala, y: scala)
+        // paginaSuCarta: i serif in New York come nel PDF, non in Newsreader come a schermo
         let renderer = ImageRenderer(content: pagina.frame(width: formato.width, height: formato.height)
             .environment(\.etichetteStampa, true)
+            .environment(\.paginaSuCarta, true)
             .environment(\.colorScheme, .light))
         renderer.proposedSize = ProposedViewSize(formato)
         if let chiaro = NSAppearance(named: .aqua) {

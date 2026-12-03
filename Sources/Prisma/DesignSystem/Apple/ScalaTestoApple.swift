@@ -6,7 +6,8 @@ import SwiftUI
 // applica alla dimensione e alla spaziatura delle lettere di ogni gradino della scala tipografica (§1.7), subito,
 // senza riaprire Prisma. I caratteri di sempre (`Tipo`) seguono `Tipo.fattore`, fissato all'avvio.
 // La carta (prospetti, report, PDF) resta come sulla carta: fuori dall'albero delle viste (PDF e stampa) la scala
-// vale 1, e un'anteprima su carta a schermo la riporta a 1 con `.prismaScalaTesto(1)`.
+// vale 1, e un'anteprima su carta a schermo la riporta a 1 con `.paginaSuCarta()`, che tiene anche i serif in
+// New York come nel PDF (a schermo, con lo stile Carta, sono in Newsreader).
 
 private struct ChiaveScalaTestoApple: EnvironmentKey {
     static let defaultValue: CGFloat = 1
@@ -64,11 +65,12 @@ struct ModificatoreCarattereApple: ViewModifier {
     let carattere: Tema.Apple.Carattere
     @Environment(\.prismaScalaTesto) private var scala
     @Environment(\.paginaSuCarta) private var paginaSuCarta
+    @Environment(\.legibilityWeight) private var leggibilita
 
     func body(content: Content) -> some View {
         let c = carattere.scalato(scala)
         return content
-            .font(c.font(documento: paginaSuCarta))
+            .font(c.font(documento: paginaSuCarta, grassetto: leggibilita == .bold))
             .tracking(c.tracking)
             .lineSpacing(c.spazioRighe(documento: paginaSuCarta))
             .textCase(c.maiuscolo ? .uppercase : nil)

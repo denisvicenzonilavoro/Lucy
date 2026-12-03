@@ -370,7 +370,7 @@ private struct TestoRispostaMiniVera: View {
         let m = Tema.Misura.MiniVera.self
         // Ogni parola affiora da sfocata a nitida (.w: opacità e blur 3 px, 0,35 s); quelle non ancora scritte
         // ci sono già, invisibili: la scheda non cambia altezza a ogni parola
-        return ParoleACapoMiniVera(spazio: m.spazioParola, interlinea: m.interlinea / 2, paragrafo: m.spazioParagrafo) {
+        return ParoleACapoMiniVera(spazio: m.spazioParola, interlinea: m.interlineaRisposta, paragrafo: m.spazioParagrafo) {
             ForEach(tutte) { p in
                 let scritta = p.id < n
                 Text(p.testo)

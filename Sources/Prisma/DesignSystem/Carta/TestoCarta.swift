@@ -13,10 +13,11 @@ struct TestoCarta {
     var corsivo = false
     var cifre = false
 
-    /// Il carattere alla scala data; `documento` (pagine su carta e PDF) tiene il serif in New York.
-    func font(_ scala: CGFloat, documento: Bool = false) -> Font {
+    /// Il carattere alla scala data; `documento` (pagine su carta e PDF) tiene il serif in New York, `grassetto` segue
+    /// «Testo in grassetto».
+    func font(_ scala: CGFloat, documento: Bool = false, grassetto: Bool = false) -> Font {
         TemaCarta.font(dimensione: dimensione * scala, peso: peso, disegno: disegno, corsivo: corsivo, cifre: cifre,
-                       documento: documento)
+                       documento: documento, grassetto: grassetto)
     }
 
     /// Lo stesso carattere con un altro peso.
@@ -27,9 +28,18 @@ private struct ModificatoreTestoCarta: ViewModifier {
     let testo: TestoCarta
     @Environment(\.prismaScalaTesto) private var scala
     @Environment(\.paginaSuCarta) private var paginaSuCarta
+    @Environment(\.legibilityWeight) private var leggibilita
+    /// Lo spazio fra le righe chiesto da chi usa il carattere (`.lineSpacing` fuori da `.fontCarta`).
+    @Environment(\.lineSpacing) private var spazioRighe
 
     func body(content: Content) -> some View {
-        content.font(testo.font(scala, documento: paginaSuCarta))
+        // In Newsreader la riga è più bassa di New York: il compenso tiene il ritmo di prima, anche sopra a un
+        // `.lineSpacing` scritto nella vista (0 per ogni altro carattere, che resta com'era)
+        let compenso = TemaCarta.compensoRighe(dimensione: testo.dimensione * scala, disegno: testo.disegno,
+                                               documento: paginaSuCarta)
+        return content
+            .font(testo.font(scala, documento: paginaSuCarta, grassetto: leggibilita == .bold))
+            .lineSpacing(spazioRighe + compenso)
     }
 }
 

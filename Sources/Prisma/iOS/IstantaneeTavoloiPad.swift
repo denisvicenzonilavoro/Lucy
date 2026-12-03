@@ -133,6 +133,7 @@ enum IstantaneeTavoloiPad {
             .frame(width: d.formato.width, height: d.formato.height)
             .background(Tema.Apple.Carta.fondo)
             .environment(\.etichetteStampa, true)
+            .environment(\.paginaSuCarta, true)
             .environment(\.colorScheme, .light)
         let renderer = ImageRenderer(content: foglio)
         renderer.proposedSize = ProposedViewSize(d.formato)

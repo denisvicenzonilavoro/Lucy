@@ -67,20 +67,35 @@ enum CaratteriCarta {
         }
     }
 
+    /// «Testo in grassetto» (Accessibilità dell'iPad): `Font.system` ingrossa da solo, Newsreader no, quindi il peso
+    /// sale di due gradini (400 → 600), fino al massimo del carattere.
+    static let aumentoGrassetto: CGFloat = 200
+    static let spessoreMassimo: CGFloat = 800
+
+    /// Il valore dell'asse del peso: quello del peso chiesto, più forte con «Testo in grassetto».
+    static func spessore(_ peso: Font.Weight, forte: Bool) -> CGFloat {
+        min(valorePeso(peso) + (forte ? aumentoGrassetto : 0), spessoreMassimo)
+    }
+
     /// Newsreader alla dimensione data (già moltiplicata per la scala del testo), con il peso e la dimensione ottica
-    /// giusti; nil se il carattere non è registrato.
-    static func ctFont(dimensione: CGFloat, peso: Font.Weight, corsivo: Bool, cifre: Bool) -> CTFont? {
+    /// giusti; `forte` con «Testo in grassetto»; nil se il carattere non è registrato.
+    static func ctFont(dimensione: CGFloat, peso: Font.Weight, corsivo: Bool, cifre: Bool, forte: Bool = false) -> CTFont? {
         guard registrati else { return nil }
-        return ctFont(nome: corsivo ? nomeCorsivo : nomeTondo, dimensione: dimensione, peso: peso, cifre: cifre)
+        return ctFont(nome: corsivo ? nomeCorsivo : nomeTondo, dimensione: dimensione,
+                      spessore: spessore(peso, forte: forte), cifre: cifre)
     }
 
     /// Il carattere con quel nome PostScript; nil se CoreText dà un ripiego (un altro carattere) al suo posto.
     static func ctFont(nome: String, dimensione: CGFloat, peso: Font.Weight, cifre: Bool) -> CTFont? {
+        ctFont(nome: nome, dimensione: dimensione, spessore: valorePeso(peso), cifre: cifre)
+    }
+
+    private static func ctFont(nome: String, dimensione: CGFloat, spessore: CGFloat, cifre: Bool) -> CTFont? {
         let ottica = min(max(dimensione, otticaMinima), otticaMassima)
         var attributi: [CFString: Any] = [
             kCTFontNameAttribute: nome,
             kCTFontVariationAttribute: [
-                NSNumber(value: asseSpessore): valorePeso(peso),
+                NSNumber(value: asseSpessore): spessore,
                 NSNumber(value: asseOttica): ottica,
             ],
         ]
@@ -98,10 +113,10 @@ enum CaratteriCarta {
 
     /// Il carattere per SwiftUI, tenuto in memoria: lo stesso valore a ogni disegno, così SwiftUI non rifà
     /// l'impaginazione e ogni corpo non crea un carattere nuovo. nil se Newsreader non è registrato.
-    static func font(dimensione: CGFloat, peso: Font.Weight, corsivo: Bool, cifre: Bool) -> Font? {
-        let chiave = ChiaveCarattere(dimensione: dimensione, peso: valorePeso(peso), corsivo: corsivo, cifre: cifre)
+    static func font(dimensione: CGFloat, peso: Font.Weight, corsivo: Bool, cifre: Bool, forte: Bool = false) -> Font? {
+        let chiave = ChiaveCarattere(dimensione: dimensione, peso: spessore(peso, forte: forte), corsivo: corsivo, cifre: cifre)
         return memoria.font(chiave) {
-            ctFont(dimensione: dimensione, peso: peso, corsivo: corsivo, cifre: cifre).map { Font($0) }
+            ctFont(dimensione: dimensione, peso: peso, corsivo: corsivo, cifre: cifre, forte: forte).map { Font($0) }
         }
     }
 

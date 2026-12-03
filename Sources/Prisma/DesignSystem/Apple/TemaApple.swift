@@ -698,10 +698,12 @@ extension Tema.Apple {
         /// Con lo stile Carta (Mac e iPad) titoli e numeri grandi in Newsreader, etichette in maiuscolo in SF Mono.
         var font: Font { font(documento: false) }
 
-        /// Il carattere; `documento` (pagine su carta e PDF) tiene New York al posto di Newsreader.
-        func font(documento: Bool) -> Font {
+        /// Il carattere; `documento` (pagine su carta e PDF) tiene New York al posto di Newsreader, `grassetto` segue
+        /// «Testo in grassetto».
+        func font(documento: Bool, grassetto: Bool = false) -> Font {
             let (d, p) = disegnoScelto
-            return TemaCarta.font(dimensione: misura, peso: p, disegno: d, cifre: tabellare, documento: documento)
+            return TemaCarta.font(dimensione: misura, peso: p, disegno: d, cifre: tabellare, documento: documento,
+                                  grassetto: grassetto)
         }
 
         /// true se il gradino si disegna in Newsreader.
@@ -713,8 +715,11 @@ extension Tema.Apple {
         var spazioRighe: CGFloat { spazioRighe(documento: false) }
 
         /// Lo spazio fra le righe sull'altezza naturale del carattere vero: 1,0 per Newsreader, 1,2 per SF e New York.
+        /// Senza interlinea propria Newsreader va a capo con il ritmo di New York (`TemaCarta.compensoRighe`).
         func spazioRighe(documento: Bool) -> CGFloat {
-            guard let i = interlinea else { return 0 }
+            guard let i = interlinea else {
+                return TemaCarta.compensoRighe(dimensione: misura, disegno: disegnoScelto.0, documento: documento)
+            }
             let naturale = inNewsreader(documento: documento) ? CaratteriCarta.interlineaNaturale : Self.interlineaSistema
             return max(0, misura * (i - naturale))
         }

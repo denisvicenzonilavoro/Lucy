@@ -138,6 +138,12 @@ extension Tema.Misura {
         static let spazioDomanda: CGFloat = 1
         static let margineCorpo = EdgeInsets(top: 12, leading: 16, bottom: 4, trailing: 16)
         static let interlinea: CGFloat = 7
+        /// Lo spazio fra le righe della risposta: metà dell'interlinea, più il compenso di Newsreader con lo stile
+        /// Carta (la sua riga è alta quanto il corpo, quella di SF 1,2 volte), così le righe respirano come prima.
+        static var interlineaRisposta: CGFloat {
+            interlinea / 2 + TemaCarta.compensoRighe(dimensione: Tema.Testo.MiniVera.corpoFraseLucy * Tipo.fattore,
+                                                     disegno: .serif)
+        }
         /// Le parole della risposta (.answer .w): lo spazio fra loro, l'aria fra i paragrafi, la sfocatura d'entrata.
         static let spazioParola: CGFloat = 3.8
         static let spazioParagrafo: CGFloat = 6

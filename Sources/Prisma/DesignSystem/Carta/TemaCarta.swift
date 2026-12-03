@@ -277,13 +277,23 @@ enum TemaCarta {
         Tema.Stile.usaCarta && disegno == .serif && !documento && CaratteriCarta.registrati
     }
 
+    /// Lo spazio da aggiungere fra le righe di un testo in Newsreader senza interlinea propria, perché vada a capo
+    /// con il ritmo di New York e SF: la loro riga è alta 1,2 volte il corpo, quella di Newsreader 1,0. 0 per ogni
+    /// testo che non è in Newsreader. `dimensione` è quella finale.
+    static func compensoRighe(dimensione: CGFloat, disegno: Font.Design, documento: Bool = false) -> CGFloat {
+        guard newsreader(disegno, documento: documento) else { return 0 }
+        return dimensione * (Tema.Apple.Carattere.interlineaSistema - CaratteriCarta.interlineaNaturale)
+    }
+
     /// L'unico punto in cui nascono i caratteri dello stile Carta (`TestoCarta`, `Tema.Apple.Carattere`,
     /// `Tema.Testo.sf`, le icone): Newsreader quando `newsreader` lo chiede, altrimenti il carattere di sistema di
-    /// sempre. `dimensione` è quella finale, già moltiplicata per la scala del testo.
+    /// sempre. `dimensione` è quella finale, già moltiplicata per la scala del testo. `grassetto`: «Testo in grassetto»
+    /// acceso (`\.legibilityWeight`), che il carattere di sistema segue da solo e Newsreader con un peso più forte.
     static func font(dimensione: CGFloat, peso: Font.Weight, disegno: Font.Design, corsivo: Bool = false,
-                     cifre: Bool = false, documento: Bool = false) -> Font {
+                     cifre: Bool = false, documento: Bool = false, grassetto: Bool = false) -> Font {
         if newsreader(disegno, documento: documento),
-           let font = CaratteriCarta.font(dimensione: dimensione, peso: peso, corsivo: corsivo, cifre: cifre) {
+           let font = CaratteriCarta.font(dimensione: dimensione, peso: peso, corsivo: corsivo, cifre: cifre,
+                                          forte: grassetto) {
             return font
         }
         var font = Font.system(size: dimensione, weight: peso, design: disegno)

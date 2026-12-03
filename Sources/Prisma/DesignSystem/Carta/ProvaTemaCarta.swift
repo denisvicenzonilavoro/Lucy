@@ -123,6 +123,13 @@ enum ProvaTemaCarta {
         let naturale = (CTFontGetAscent(tondo) + CTFontGetDescent(tondo) + CTFontGetLeading(tondo)) / CTFontGetSize(tondo)
         verifica("Newsreader: interlinea naturale come il file", Double(naturale),
                  Double(CaratteriCarta.interlineaNaturale), tolleranza: 0.01)
+        // «Testo in grassetto» (iPad): due gradini di peso in più, al massimo 800
+        let forte = CaratteriCarta.ctFont(dimensione: 20, peso: .regular, corsivo: false, cifre: false, forte: true)
+        let fortissimo = CaratteriCarta.ctFont(dimensione: 20, peso: .heavy, corsivo: false, cifre: false, forte: true)
+        verifica("Newsreader: con «Testo in grassetto» il normale sale a 600",
+                 forte.map { variazione($0, CaratteriCarta.asseSpessore) } ?? -1, 600, tolleranza: 0.5)
+        verifica("Newsreader: con «Testo in grassetto» al massimo 800",
+                 fortissimo.map { variazione($0, CaratteriCarta.asseSpessore) } ?? -1, 800, tolleranza: 0.5)
         verifica.vero("Newsreader: nomi sconosciuti non danno un ripiego",
                       CaratteriCarta.ctFont(nome: "NonEsiste-Regular", dimensione: 17, peso: .regular, cifre: false) == nil)
     }
@@ -146,14 +153,31 @@ enum ProvaTemaCarta {
         verifica.vero("Newsreader: con il testo grande la lettera resta serif",
                       Car(dimensione: 17, peso: .regular, disegno: .serif).scalato(1.12).inNewsreader())
         verifica("Newsreader: la scala ingrandisce la misura", Double(Car.corpo.scalato(1.25).misura), 17.5, tolleranza: 0.001)
+        // Senza interlinea propria le righe in Newsreader tengono il ritmo di New York (1,2 del corpo, non 1,0)
+        verifica("Newsreader: un titolo su più righe tiene il ritmo di prima", Double(Car.titoloFinestra.spazioRighe),
+                 17 * (Double(Car.interlineaSistema) - Double(CaratteriCarta.interlineaNaturale)), tolleranza: 0.001)
+        verifica("Newsreader: compenso delle righe di una frase serif da 20", Double(TemaCarta.compensoRighe(dimensione: 20, disegno: .serif)),
+                 20 * (Double(Car.interlineaSistema) - Double(CaratteriCarta.interlineaNaturale)), tolleranza: 0.001)
+        verifica.vero("Newsreader: nessun compenso per SF Pro e sulla carta",
+                      TemaCarta.compensoRighe(dimensione: 20, disegno: .default) == 0
+                          && TemaCarta.compensoRighe(dimensione: 20, disegno: .serif, documento: true) == 0)
         verifica("Newsreader: interlinea della frase di Lucy sulla sua altezza naturale",
                  Double(Car.fraseVera.spazioRighe), 19 * (1.3 - Double(CaratteriCarta.interlineaNaturale)), tolleranza: 0.001)
+        verifica("Newsreader: le righe della risposta della mini Lucy tengono il ritmo di SF",
+                 Double(Tema.Misura.MiniVera.interlineaRisposta),
+                 Double(Tema.Misura.MiniVera.interlinea / 2)
+                     + Double(Tema.Testo.MiniVera.corpoFraseLucy * Tipo.fattore)
+                     * (Double(Car.interlineaSistema) - Double(CaratteriCarta.interlineaNaturale)),
+                 tolleranza: 0.001)
 
         Tema.Stile.attivo = .apple
         verifica.vero("Newsreader: con il tema Apple mai", !TemaCarta.newsreader(.serif))
         verifica.vero("Newsreader: sull'iPhone le bolle di Lucy restano come i messaggi",
                       !Tema.Apple.Vera.Bolla.messaggioLucy.inNewsreader()
                           && Tema.Apple.Vera.Bolla.messaggioLucy.dimensione == Tema.Apple.Vera.Bolla.messaggio.dimensione)
+        verifica.vero("Newsreader: con il tema Apple nessun compenso delle righe",
+                      Car.titoloFinestra.spazioRighe == 0 && TemaCarta.compensoRighe(dimensione: 20, disegno: .serif) == 0
+                          && Tema.Misura.MiniVera.interlineaRisposta == Tema.Misura.MiniVera.interlinea / 2)
         verifica("Newsreader: con il tema Apple l'interlinea resta quella di SF",
                  Double(Car.fraseVera.spazioRighe), 19 * (1.3 - Double(Car.interlineaSistema)), tolleranza: 0.001)
     }

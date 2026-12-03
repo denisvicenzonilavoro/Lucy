@@ -85,7 +85,9 @@ import SwiftUI
                 verifica("PDF protetto prodotto", false)
             }
             for (n, pagina) in documento.pagine.enumerated() {
-                let immagine = StatoShell.pngPrisma(pagina.background(Tema.Apple.Carta.fondo), misura: documento.formato)
+                // Come il PDF (StampaCarta): i serif in New York
+                let immagine = StatoShell.pngPrisma(pagina.paginaSuCarta().background(Tema.Apple.Carta.fondo),
+                                                    misura: documento.formato)
                 if let immagine {
                     try? immagine.write(to: cartella.appendingPathComponent("pagina-\(n + 1).png"), options: .atomic)
                 }
