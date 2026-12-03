@@ -25,11 +25,30 @@ Tutto resta in locale sul Mac: niente server, niente cloud (unica eccezione, str
 - Dopo ogni modifica manda il branch su GitHub e lancia la build con le prove su GitHub Actions: un lavoro che non compila o con una prova rossa non è finito.
 - Un branch per lavoro, unito in main solo quando compila e le prove passano; main deve restare sempre compilabile.
 - Nessuna dipendenza esterna senza chiedere prima.
-- Strumenti di Claude Code nel progetto (decisione dell'utente del 23 novembre 2026): il plugin **ECC** (`ecc@ecc`, repository github.com/affaan-m/ECC, licenza MIT) è dichiarato in `.claude/settings.json`, così ogni sessione su Lucy (cloud e Mac) lo carica con agenti, comandi, skill e hook locali. È solo per lo sviluppo: non entra nell'app, e le sue regole non sostituiscono quelle di questo file, che restano vincolanti.
+- Strumenti di Claude Code nel progetto (decisione dell'utente del 23 novembre 2026): il plugin **ECC** (`ecc@ecc`, repository github.com/affaan-m/ECC, licenza MIT) è dichiarato in `.claude/settings.json`, così ogni sessione su Lucy (cloud e Mac) lo carica con agenti, comandi, skill e hook locali. È solo per lo sviluppo: non entra nell'app, e le sue regole non sostituiscono quelle di questo file, che restano vincolanti. Le altre skill e quando usarle: sezione «Strumenti».
 - Target minimo macOS 14 (dal giro 0 di «Prisma istantaneo»: framework Observation). Il Mac dell'utente è un MacBook Pro M1 con 8 GB di RAM (macOS 27): codice leggero, attenzione alla memoria.
 - Le schermate si vedono con `Prisma.app/Contents/MacOS/Prisma --istantanee <cartella>` (PNG chiare e scure): guardale prima di chiedere screenshot all'utente e aggiorna la pagina online delle anteprime (https://claude.ai/artifact/EauRU1ohEGjHj4zvTomDvb). Per ciò che le istantanee non mostrano (ombre, menu, interazioni) chiedi uno screenshot.
 - Stato e dati in memoria (giro 0 di «Prisma istantaneo», Design/velocita-proposta.md): `StatoShell` è `@Observable` (nelle viste `@Environment(StatoShell.self) var stato`, `.environment(stato)`, i binding con `Bindable(stato)` e `Bindable(stato.dati)`), e `stato.dati` è un `DatiVivi`, l'archivio a pezzi con un campo osservato per ogni campo di `DatiPrisma`. È un oggetto, non un valore: per una copia (salvataggio, motori, confronti prima e dopo) `stato.dati.istantanea`, per sostituire tutto `stato.dati.carica(_:)`; chi segue le modifiche ascolta `stato.modificheDati`. Su disco resta `DatiPrisma`. Dal 12 novembre 2026 (fluidità) niente motori, ordinamenti o filtri su tutto l'archivio nei body: i dati ricavati si tengono con `stato.ricavato("chiave") { … }` (DerivatiDati.swift: valido finché non cambiano `versioneCalcoli`, il giorno e la modalità cliente; nella chiave va tutto ciò che il calcolo legge fuori dai dati dei calcoli, come note, stato della vista, impostazioni escluse da `stessiCalcoli` e l'ora con `DerivatiDati.ora()`), le voci per cliente in `CacheClienti`; i campi di testo che scrivono dati dei calcoli salvano a fine scrittura (`TestoRinviato`), e le animazioni continue si fermano quando non si vedono (`VisibilitaPrisma`, `\.prismaInVista` per la scrivania e la sala, `VisibilitaFinestra` dentro le finestre interne: ogni finestra dà solo `\.prismaFinestra`, che non cambia, e se si vede lo dice `StatoFinestre.finestraInVista`, così coprire o scoprire una finestra non ridisegna tutto il suo contenuto).
 - Backup e ripristino sono verificati con `Prisma --prova-backup`: se tocchi l'archivio o i backup, mantieni la prova aggiornata.
+
+## Strumenti
+Plugin e skill di Claude Code per lo sviluppo di Lucy (decisione dell'utente del 3 dicembre 2026). Servono solo allo sviluppo e non entrano nell'app. Sono installati sul Mac dell'utente a livello utente: `.claude/settings.json` del progetto dichiara solo ECC, quindi nelle sessioni nel cloud c'è solo ECC. Se il consiglio di una skill contrasta con questo file (per esempio target macOS 14, solo Swift Package Manager senza Xcode, build solo su GitHub Actions, colori e misure solo in DesignSystem), vale questo file.
+
+**REGOLA (vale per tutte le sessioni):** quando sviluppi una funzione nuova, sistemi un errore, rivedi il codice o prepari una build o una pubblicazione, usa **sempre** le skill e i plugin installati che servono per quel lavoro, insieme a ECC:
+- swiftui-skills, SwiftUI Pro (Paul Hudson, `swiftui-pro`) e apple-skills → interfaccia SwiftUI, Mac, iPad e iPhone, linee guida Apple
+- swift-core-skills → Swift 6, concorrenza, dati
+- ai-swift → revisione del codice Swift, build in cloud, TestFlight e App Store
+- xcode → solo se Xcode è disponibile sul Mac
+- superpowers → pianificazione, debug sistematico, verifica prima di dire «finito»
+
+All'inizio di ogni lavoro di' all'utente in una riga quali skill stai usando. Se per un compito non ne serve nessuna va bene, ma non saltarle per fretta.
+
+In pratica:
+- **SwiftUI:** `swiftui-pro` per scrivere e rivedere le viste (i suoi consigli pensati per iOS 26-27 valgono solo con `#available` e il ripiego per macOS 14); per i temi specifici `swiftui-skills:swiftui-animation`, `swiftui-performance`, `swiftui-layout-components`; `apple-skills:macos` e `apple-skills:design` per le linee guida del Mac.
+- **Swift 6:** `swift-core-skills:swift-concurrency`, `swift-language`, `swift-codable` (l'archivio a pezzi), `swift-testing`.
+- **Revisione del codice:** l'agente `ecc:swift-reviewer` dopo ogni modifica, più `swiftui-pro` sulle viste.
+- **Build e pubblicazione:** la build in cloud di Lucy è GitHub Actions (vedi Regole di sviluppo); un log rosso si legge con `superpowers:systematic-debugging` e l'agente `ecc:swift-build-resolver`. Le skill di ai-swift si avviano **solo a mano dall'utente**: Claude non può lanciarle e le propone quando servono (`/ai-swift:swift-concurrency-review` per la concorrenza, `/ai-swift:swift-diagnose` per un log rosso o un rifiuto di Apple, `/ai-swift:swift-preflight` prima di TestFlight o App Store). `/ai-swift:swift-verify` compila sul Mac e `/ai-swift:swift-ci-scaffold` prepara Xcode Cloud: su Lucy non si usano.
+- **xcode:** i suoi strumenti funzionano solo con Xcode aperto; le sue skill di sola lettura (`xcode-integration:swiftui-whats-new-27`, quelle sull'accessibilità) si possono usare anche senza.
 
 ## Grafica (priorità assoluta)
 - La grafica la decide l'utente. Le fonti ufficiali sono:
