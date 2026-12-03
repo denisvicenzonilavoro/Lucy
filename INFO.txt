@@ -1,0 +1,4 @@
+branch: carta-newsreader
+commit: 9cb0556cd56610691038e11e161a50e00903eda4
+data: 2026-12-03T23:01:38Z
+ios: sì
