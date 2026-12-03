@@ -79,7 +79,7 @@ private struct BarraTitoloMobile: View {
             PulsanteChiudiFinestra(app: app)
             IconaApp(app: app, lato: Tema.Misura.iconaFinestra)
             Text(app.titolo)
-                .font(Tipo.Mobile.titoloFinestra)
+                .font(Tipo.Mobile.titoloFinestraSchermo)
                 .foregroundColor(Tema.Colore.inchiostro)
                 .lineLimit(1)
             Spacer(minLength: F.spazioTitolo)

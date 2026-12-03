@@ -1065,7 +1065,7 @@ private struct TavoloDocumento: View, Equatable {
             ForEach(Array(documento.pagine.enumerated()), id: \.offset) { _, pagina in
                 pagina
                     // La carta resta come sulla carta: «Dimensione del testo» non la ingrandisce
-                    .prismaScalaTesto(1)
+                    .paginaSuCarta()
                     .frame(width: documento.formato.width, height: documento.formato.height)
                     .scaleEffect(scala, anchor: .top)
                     .frame(width: documento.formato.width * scala, height: documento.formato.height * scala, alignment: .top)

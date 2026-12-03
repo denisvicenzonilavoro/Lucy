@@ -175,6 +175,10 @@ extension Tipo {
         static let avatarBarra = Tipo.arrotondato(11, .bold)
         /// Titolo della finestra di un'app sull'iPad (.win-title).
         static let titoloFinestra = Tipo.sistema(15, .semibold)
+        /// Con lo stile Carta (iPad) come la testata della finestra del Mac, in Newsreader; sull'iPhone com'era.
+        static var titoloFinestraSchermo: Font {
+            Tema.Stile.usaCarta ? Tema.Apple.Carattere.titoloFinestra.scalato(Tipo.fattore).font : titoloFinestra
+        }
         /// Nome sotto le icone della griglia «Tutte le app» e delle app aperte.
         static let etichettaIcona = Tipo.sistema(11.5, .medium)
         static let nomeAppAperta = Tipo.sistema(13, .semibold)

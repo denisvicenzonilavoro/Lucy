@@ -8,7 +8,7 @@ extension TemaCarta {
     enum Catalogo {
         /// La misura del foglio: più largo di un modulo, la scheda ha lo scontrino accanto ai campi.
         static let misura = CGSize(width: 760, height: 760)
-        /// Il costo vero: New York 40 a contachilometri; «dato non disponibile» più piccolo, in corsivo.
+        /// Il costo vero: Newsreader 40 a contachilometri; «dato non disponibile» più piccolo, in corsivo.
         static let costo = TestoCarta(dimensione: 40, peso: .medium, disegno: .serif, cifre: true)
         static let costoMancante = TestoCarta(dimensione: 18, corsivo: true)
         static let titoloCosto = TestoCarta(dimensione: 10.5, peso: .medium, disegno: .monospaced)

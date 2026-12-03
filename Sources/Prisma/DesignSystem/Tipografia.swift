@@ -273,6 +273,11 @@ enum Tipo {
     /// I simboli ×, −, + sui semafori (7 pt nel tema, su cerchi da 13).
     static let semaforo = Font.system(size: 9, weight: .bold)
     static let appTitolo = sistema(17, .bold)
+    /// Il titolo dell'app nell'intestazione di iPhone e iPad: con lo stile Carta (iPad) come la testata della
+    /// finestra del Mac (`Tema.Apple.Carattere.titoloFinestra`, Newsreader), sull'iPhone com'era.
+    static var appTitoloIntestazione: Font {
+        Tema.Stile.usaCarta ? Tema.Apple.Carattere.titoloFinestra.scalato(fattore).font : appTitolo
+    }
     static let appOcchiello = sistema(11, .medium)
     static let pannelloTitolo = contenuto(14, .semibold)
     static let pannelloTesto = contenuto(12)

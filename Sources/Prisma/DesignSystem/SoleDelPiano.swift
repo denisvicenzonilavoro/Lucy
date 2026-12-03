@@ -81,7 +81,7 @@ extension Tema {
 
         // MARK: Le esperienze nello stile del sole (Disegna il tuo futuro, Una giornata della pensione)
 
-        /// Occhiello in SF Mono maiuscolo, titolo e cifre in New York, testo in SF Pro, note in corsivo.
+        /// Occhiello in SF Mono maiuscolo, titolo e cifre in Newsreader (New York sull'iPhone), testo in SF Pro, note in corsivo.
         static let occhiello = TestoCarta(dimensione: 11, peso: .medium, disegno: .monospaced)
         static let tracciaOcchiello: CGFloat = 1.2
         static let titolo = TestoCarta(dimensione: 30, peso: .medium, disegno: .serif)
@@ -233,7 +233,7 @@ struct RaggioSoleForma: Shape {
 
 // MARK: - La testata delle esperienze nello stile del sole
 
-/// L'occhiello in SF Mono, il titolo in New York e la sottolineatura dorata (Disegna il tuo futuro, Una giornata della
+/// L'occhiello in SF Mono, il titolo in Newsreader (New York sull'iPhone) e la sottolineatura dorata (Disegna il tuo futuro, Una giornata della
 /// pensione).
 struct TestataSole: View {
     let occhiello: String

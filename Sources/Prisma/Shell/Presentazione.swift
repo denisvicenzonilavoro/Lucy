@@ -288,7 +288,7 @@ struct VistaPresentazione: View {
             // In sala le etichette piccole (valori finali dei grafici, piede) si leggono da lontano
             .environment(\.documentoInSala, true)
             // La carta resta come sulla carta: «Dimensione del testo» non la ingrandisce
-            .prismaScalaTesto(1)
+            .paginaSuCarta()
             .frame(width: p.formato.width, height: p.formato.height)
             .scaleEffect(scala)
             .frame(width: p.formato.width * scala, height: p.formato.height * scala)

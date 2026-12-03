@@ -3,11 +3,12 @@ import AppKit
 #elseif os(iOS)
 import UIKit
 #endif
+import CoreText
 import SwiftUI
 
 /// Prova dello stile Carta dentro `Prisma --prova-calcoli` (chiamata da `ProvaCalcoli.esegui()`): i colori sono quelli
 /// del template (giorno e notte), i testi si leggono sulla carta (contrasto almeno 4,5), lo stile giusto per ogni
-/// dispositivo (Carta su Mac e iPad, Apple sull'iPhone), i caratteri (New York, SF Mono), la memoria dei segni a mano
+/// dispositivo (Carta su Mac e iPad, Apple sull'iPhone), i caratteri (Newsreader, SF Mono), la memoria dei segni a mano
 /// (la prima volta del giorno si disegna, poi no, il giorno dopo di nuovo) e la grana della carta sempre uguale.
 enum ProvaTemaCarta {
     private typealias C = TemaCarta.Colore
@@ -16,6 +17,8 @@ enum ProvaTemaCarta {
         colori(verifica)
         contrasti(verifica)
         stile(verifica)
+        newsreader(verifica)
+        sceltaNewsreader(verifica)
         memoriaSegni(verifica)
         grana(verifica)
     }
@@ -79,7 +82,7 @@ enum ProvaTemaCarta {
 
         Tema.Stile.attivo = .carta
         let titolo = TemaCarta.disegno(dimensione: 21, peso: .bold, maiuscolo: false, disegno: .default)
-        verifica.vero("Carta: i titoli in New York a peso medio", titolo.0 == .serif && titolo.1 == .medium)
+        verifica.vero("Carta: i titoli in serif a peso medio", titolo.0 == .serif && titolo.1 == .medium)
         let etichetta = TemaCarta.disegno(dimensione: 12, peso: .semibold, maiuscolo: true, disegno: .default)
         verifica.vero("Carta: le etichette in maiuscolo in SF Mono", etichetta.0 == .monospaced)
         let corpo = TemaCarta.disegno(dimensione: 14, peso: .regular, maiuscolo: false, disegno: .default)
@@ -93,6 +96,79 @@ enum ProvaTemaCarta {
         let titoloApple = TemaCarta.disegno(dimensione: 21, peso: .bold, maiuscolo: false, disegno: .default)
         verifica.vero("Carta: con il tema Apple i titoli restano in SF", titoloApple.0 == .default && titoloApple.1 == .bold)
         verifica("Carta: con il tema Apple il raggio della finestra resta 24", Double(Tema.Apple.Raggio.finestra), 24, tolleranza: 0)
+    }
+
+    // MARK: Newsreader (Risorse/Caratteri, SIL Open Font License 1.1)
+
+    /// Il file del carattere si registra, dà il tondo e il corsivo veri (non un ripiego), con il peso, la dimensione
+    /// ottica e le cifre chieste; l'interlinea naturale è quella del file.
+    private static func newsreader(_ verifica: VerificaCalcoli) {
+        verifica.vero("Newsreader: registrato dalle risorse dell'app", CaratteriCarta.registrati)
+        guard let tondo = CaratteriCarta.ctFont(dimensione: 46, peso: .medium, corsivo: false, cifre: true),
+              let corsivo = CaratteriCarta.ctFont(dimensione: 19, peso: .regular, corsivo: true, cifre: false),
+              let enorme = CaratteriCarta.ctFont(dimensione: 128, peso: .light, corsivo: false, cifre: true) else {
+            verifica.vero("Newsreader: tondo e corsivo si creano", false)
+            return
+        }
+        verifica.vero("Newsreader: il tondo è il file tondo", nomePostScript(tondo).hasPrefix(CaratteriCarta.nomeTondo))
+        verifica.vero("Newsreader: il corsivo è il file corsivo",
+                      nomePostScript(corsivo).hasPrefix(CaratteriCarta.nomeCorsivo)
+                          && CTFontGetSymbolicTraits(corsivo).contains(.traitItalic))
+        verifica("Newsreader: peso medio a 500", variazione(tondo, CaratteriCarta.asseSpessore), 500, tolleranza: 0.5)
+        verifica("Newsreader: peso leggero a 300", variazione(enorme, CaratteriCarta.asseSpessore), 300, tolleranza: 0.5)
+        verifica("Newsreader: dimensione ottica uguale al corpo", variazione(tondo, CaratteriCarta.asseOttica), 46, tolleranza: 0.5)
+        verifica("Newsreader: dimensione ottica al massimo 72", variazione(enorme, CaratteriCarta.asseOttica), 72, tolleranza: 0.5)
+        verifica.vero("Newsreader: cifre tutte larghe uguali (contachilometri)",
+                      abs(larghezza("1.111", tondo) - larghezza("8.888", tondo)) < 0.01)
+        let naturale = (CTFontGetAscent(tondo) + CTFontGetDescent(tondo) + CTFontGetLeading(tondo)) / CTFontGetSize(tondo)
+        verifica("Newsreader: interlinea naturale come il file", Double(naturale),
+                 Double(CaratteriCarta.interlineaNaturale), tolleranza: 0.01)
+        verifica.vero("Newsreader: nomi sconosciuti non danno un ripiego",
+                      CaratteriCarta.ctFont(nome: "NonEsiste-Regular", dimensione: 17, peso: .regular, cifre: false) == nil)
+    }
+
+    /// Dove va Newsreader: con lo stile Carta i serif (titoli, numeri grandi, frasi di Lucy) fuori dai documenti;
+    /// con il tema Apple (iPhone) mai. «Dimensione del testo» non trasforma il corpo in un titolo.
+    private static func sceltaNewsreader(_ verifica: VerificaCalcoli) {
+        typealias Car = Tema.Apple.Carattere
+        let prima = Tema.Stile.attivo
+        defer { Tema.Stile.attivo = prima }
+
+        Tema.Stile.attivo = .carta
+        verifica.vero("Newsreader: il serif dello stile Carta", TemaCarta.newsreader(.serif))
+        verifica.vero("Newsreader: SF Pro resta SF Pro", !TemaCarta.newsreader(.default))
+        verifica.vero("Newsreader: le pagine su carta e i PDF restano in New York", !TemaCarta.newsreader(.serif, documento: true))
+        verifica.vero("Newsreader: il titolo della finestra", Car.titoloFinestra.inNewsreader())
+        verifica.vero("Newsreader: il numero grande", Car.numeroGrande.inNewsreader())
+        verifica.vero("Newsreader: le frasi di Lucy nelle bolle", Tema.Apple.Vera.Bolla.messaggioLucy.inNewsreader())
+        verifica.vero("Newsreader: i messaggi dell'utente restano in SF", !Tema.Apple.Vera.Bolla.messaggio.inNewsreader())
+        verifica.vero("Newsreader: con il testo molto grande il corpo resta in SF", !Car.corpo.scalato(1.25).inNewsreader())
+        verifica.vero("Newsreader: con il testo grande la lettera resta serif",
+                      Car(dimensione: 17, peso: .regular, disegno: .serif).scalato(1.12).inNewsreader())
+        verifica("Newsreader: la scala ingrandisce la misura", Double(Car.corpo.scalato(1.25).misura), 17.5, tolleranza: 0.001)
+        verifica("Newsreader: interlinea della frase di Lucy sulla sua altezza naturale",
+                 Double(Car.fraseVera.spazioRighe), 19 * (1.3 - Double(CaratteriCarta.interlineaNaturale)), tolleranza: 0.001)
+
+        Tema.Stile.attivo = .apple
+        verifica.vero("Newsreader: con il tema Apple mai", !TemaCarta.newsreader(.serif))
+        verifica.vero("Newsreader: sull'iPhone le bolle di Lucy restano come i messaggi",
+                      !Tema.Apple.Vera.Bolla.messaggioLucy.inNewsreader()
+                          && Tema.Apple.Vera.Bolla.messaggioLucy.dimensione == Tema.Apple.Vera.Bolla.messaggio.dimensione)
+        verifica("Newsreader: con il tema Apple l'interlinea resta quella di SF",
+                 Double(Car.fraseVera.spazioRighe), 19 * (1.3 - Double(Car.interlineaSistema)), tolleranza: 0.001)
+    }
+
+    private static func nomePostScript(_ font: CTFont) -> String { CTFontCopyPostScriptName(font) as String }
+
+    private static func variazione(_ font: CTFont, _ asse: UInt32) -> Double {
+        let valori = CTFontCopyVariation(font) as? [NSNumber: NSNumber] ?? [:]
+        return valori[NSNumber(value: asse)]?.doubleValue ?? -1
+    }
+
+    private static func larghezza(_ testo: String, _ font: CTFont) -> CGFloat {
+        let attributi = [NSAttributedString.Key(kCTFontAttributeName as String): font]
+        let riga = CTLineCreateWithAttributedString(NSAttributedString(string: testo, attributes: attributi))
+        return CGFloat(CTLineGetTypographicBounds(riga, nil, nil, nil))
     }
 
     // MARK: Memoria dei segni a mano

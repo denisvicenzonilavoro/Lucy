@@ -207,8 +207,15 @@ extension Tema.Testo {
         // Scheda
         static let autore = Tema.Testo.sf(11, .medium)
         static let domanda = Tema.Testo.sf(14, .semibold)
-        static let risposta = Tema.Testo.sf(14)
-        static let rispostaForte = Tema.Testo.sf(14, .semibold)
+        /// La risposta di Lucy: con lo stile Carta in Newsreader 16 (l'occhio è più piccolo di SF, il corpo sale),
+        /// con il tema Apple in SF 14 come prima.
+        static var risposta: Font { Tema.Stile.usaCarta ? fraseLucy(.regular) : Tema.Testo.sf(14) }
+        static var rispostaForte: Font { Tema.Stile.usaCarta ? fraseLucy(.semibold) : Tema.Testo.sf(14, .semibold) }
+        static let corpoFraseLucy: CGFloat = 16
+
+        private static func fraseLucy(_ peso: Font.Weight) -> Font {
+            TemaCarta.font(dimensione: corpoFraseLucy * Tipo.fattore, peso: peso, disegno: .serif)
+        }
         // Linea del tempo
         static let occhiello = Tema.Testo.sf(11, .semibold)
         static let spaziaturaOcchiello = Tema.Testo.spaziatura(0.04, 11)

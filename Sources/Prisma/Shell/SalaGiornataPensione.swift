@@ -27,7 +27,7 @@ import UniformTypeIdentifiers
 // - Movimento: cifra che si conta (0,9 s ai cambi), barra che si allarga, solo la scena il cui esito cambia gira su sé
 //   stessa (0,62 s, passo 0,08 da sinistra) e si spegne. «Riduci movimento»: dissolvenza di 0,15 s. Istantanee: stato
 //   finale della modalità scelta.
-// - Dal 25 novembre 2026 la testata è nello stile del sole del piano: occhiello in SF Mono, il nome in New York con la
+// - Dal 25 novembre 2026 la testata è nello stile del sole del piano: occhiello in SF Mono, il nome in Newsreader (New York sull'iPhone) con la
 //   sottolineatura dorata, la pensione in cifre serif; a destra il sole (`SoleDelPiano`) con un raggio per scena, pieno
 //   se la scena ci sta, e il disco che si riempie con le scene che ci stanno (gli esiti di `MotoreGiornataPensione`).
 //   «Con il piano» lo accende di più quando le proposte fanno stare più scene.

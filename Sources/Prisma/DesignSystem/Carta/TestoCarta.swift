@@ -4,7 +4,8 @@ import SwiftUI
 // `carattereApple`): ogni dimensione del template si moltiplica per la scala scelta in Impostazioni › Aspetto.
 // Restano fisse solo le icone disegnate a misura (IconeCarta) e il logo.
 
-/// Un carattere dello stile Carta: dimensione del template, peso, disegno (New York, SF Pro, SF Mono), corsivo, cifre tabellari.
+/// Un carattere dello stile Carta: dimensione del template, peso, disegno (serif = Newsreader, SF Pro, SF Mono),
+/// corsivo, cifre tabellari.
 struct TestoCarta {
     var dimensione: CGFloat
     var peso: Font.Weight = .regular
@@ -12,12 +13,10 @@ struct TestoCarta {
     var corsivo = false
     var cifre = false
 
-    /// Il carattere alla scala data.
-    func font(_ scala: CGFloat) -> Font {
-        var f = Font.system(size: dimensione * scala, weight: peso, design: disegno)
-        if corsivo { f = f.italic() }
-        if cifre { f = f.monospacedDigit() }
-        return f
+    /// Il carattere alla scala data; `documento` (pagine su carta e PDF) tiene il serif in New York.
+    func font(_ scala: CGFloat, documento: Bool = false) -> Font {
+        TemaCarta.font(dimensione: dimensione * scala, peso: peso, disegno: disegno, corsivo: corsivo, cifre: cifre,
+                       documento: documento)
     }
 
     /// Lo stesso carattere con un altro peso.
@@ -27,9 +26,10 @@ struct TestoCarta {
 private struct ModificatoreTestoCarta: ViewModifier {
     let testo: TestoCarta
     @Environment(\.prismaScalaTesto) private var scala
+    @Environment(\.paginaSuCarta) private var paginaSuCarta
 
     func body(content: Content) -> some View {
-        content.font(testo.font(scala))
+        content.font(testo.font(scala, documento: paginaSuCarta))
     }
 }
 

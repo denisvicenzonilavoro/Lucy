@@ -86,7 +86,7 @@ struct IconaScrivaniaCarta: View {
     }
 }
 
-/// L'Agenda: il mese in SF Mono rosso, il giorno in New York (template, `.dk.cal`).
+/// L'Agenda: il mese in SF Mono rosso, il giorno in Newsreader (template, `.dk.cal`).
 struct IconaAgendaCarta: View {
     let lato: CGFloat
 
@@ -100,7 +100,7 @@ struct IconaAgendaCarta: View {
                         .tracking(lato * 1.5 / 56)
                         .foregroundColor(TemaCarta.Colore.rossoD)
                     Text(Formati.giorno.string(from: oggi))
-                        .font(.system(size: lato * 28 / 56, weight: .medium, design: .serif))
+                        .font(TemaCarta.font(dimensione: lato * 28 / 56, peso: .medium, disegno: .serif))
                         .tracking(-lato / 56)
                         .foregroundColor(TemaCarta.Colore.inchiostroD)
                 }

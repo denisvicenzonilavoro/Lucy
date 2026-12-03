@@ -88,7 +88,7 @@ private struct PaginaFattura: View {
             .padding(EdgeInsets(top: M.margineAlto, leading: M.margineLati, bottom: M.piedeDalFondo, trailing: M.margineLati))
         }
         // La carta ha misure fisse: la «Dimensione del testo» dell'app non la ingrandisce
-        .prismaScalaTesto(1)
+        .paginaSuCarta()
     }
 
     // MARK: Testata del canale

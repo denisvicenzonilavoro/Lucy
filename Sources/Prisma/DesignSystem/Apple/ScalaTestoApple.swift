@@ -20,20 +20,42 @@ extension EnvironmentValues {
     }
 }
 
+private struct ChiavePaginaSuCarta: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// true dentro una pagina su carta (PDF, stampa e le loro anteprime a schermo): i serif restano New York, come
+    /// nei prospetti, e non diventano Newsreader (`TemaCarta.newsreader`). Così anteprima e PDF sono uguali.
+    var paginaSuCarta: Bool {
+        get { self[ChiavePaginaSuCarta.self] }
+        set { self[ChiavePaginaSuCarta.self] = newValue }
+    }
+}
+
 extension View {
     /// Imposta la scala dei caratteri del tema Apple per questa vista e le sue figlie.
     func prismaScalaTesto(_ scala: CGFloat) -> some View {
         environment(\.prismaScalaTesto, scala)
     }
+
+    /// Una pagina su carta (PDF, stampa, anteprime dei documenti): i caratteri come sulla carta, alla scala 1 e con
+    /// i serif in New York, a schermo come nel PDF.
+    func paginaSuCarta() -> some View {
+        prismaScalaTesto(1).environment(\.paginaSuCarta, true)
+    }
 }
 
 extension Tema.Apple.Carattere {
-    /// Lo stesso gradino ingrandito: dimensione e spaziatura delle lettere per la scala (interlinea, maiuscolo e
-    /// cifre restano come sono, perché l'interlinea è un multiplo della dimensione).
+    /// Lo stesso gradino ingrandito: dimensione e spaziatura delle lettere per la scala. Disegno, interlinea,
+    /// maiuscolo e cifre restano come sono, e titolo o testo si sceglie sempre sulla dimensione del tema: con
+    /// «Dimensione del testo» grande il corpo non diventa un titolo.
     func scalato(_ scala: CGFloat) -> Tema.Apple.Carattere {
         guard scala != 1 else { return self }
-        return Tema.Apple.Carattere(dimensione: dimensione * scala, peso: peso, tracking: tracking * scala,
-                                    interlinea: interlinea, maiuscolo: maiuscolo, tabellare: tabellare)
+        var c = self
+        c.scala = self.scala * scala
+        c.tracking = tracking * scala
+        return c
     }
 }
 
@@ -41,13 +63,14 @@ extension Tema.Apple.Carattere {
 struct ModificatoreCarattereApple: ViewModifier {
     let carattere: Tema.Apple.Carattere
     @Environment(\.prismaScalaTesto) private var scala
+    @Environment(\.paginaSuCarta) private var paginaSuCarta
 
     func body(content: Content) -> some View {
         let c = carattere.scalato(scala)
         return content
-            .font(c.font)
+            .font(c.font(documento: paginaSuCarta))
             .tracking(c.tracking)
-            .lineSpacing(c.spazioRighe)
+            .lineSpacing(c.spazioRighe(documento: paginaSuCarta))
             .textCase(c.maiuscolo ? .uppercase : nil)
     }
 }

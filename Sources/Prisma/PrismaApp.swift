@@ -11,6 +11,8 @@ struct PrismaApp: App {
     private var stato: StatoShell { Self.condiviso }
 
     init() {
+        // Newsreader (stile Carta) registrato prima di ogni disegno: anche prove e istantanee, che escono qui sotto
+        _ = CaratteriCarta.registrati
         let argomenti = CommandLine.arguments
         if argomenti.contains("--verifica-risorse") {
             exit(Risorse.verifica())

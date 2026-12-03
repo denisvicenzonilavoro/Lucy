@@ -62,7 +62,7 @@ private struct FoglioAnno<Contenuto: View>: View {
             .environment(\.canaleUnicoLucy, true)
         }
         // La carta ha misure fisse: la «Dimensione del testo» dell'app non la ingrandisce (anteprima, sala e PDF uguali)
-        .prismaScalaTesto(1)
+        .paginaSuCarta()
     }
 
     private var piede: some View {

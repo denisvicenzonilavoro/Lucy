@@ -260,7 +260,7 @@ struct IntestazioneApp<Azioni: View>: View {
     private func riga(occhiello: Bool, soloIcona: Bool) -> some View {
         HStack(alignment: .center, spacing: Misure.IntestazioneApp.spazio) {
             Text(app.titoloIntestazione)
-                .font(Tipo.appTitolo)
+                .font(Tipo.appTitoloIntestazione)
                 .foregroundColor(Colori.IntestazioneApp.titolo)
                 .lineLimit(1)
             if occhiello {

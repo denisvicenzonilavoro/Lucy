@@ -395,7 +395,7 @@ enum Tema {
         static func sf(_ dimensione: CGFloat, _ peso: Font.Weight = .regular, arrotondato: Bool = false) -> Font {
             let (disegno, p) = TemaCarta.disegno(dimensione: dimensione, peso: peso, maiuscolo: false,
                                                  disegno: arrotondato ? .rounded : .default, sogliaSerif: 20)
-            return Font.system(size: leggibile(dimensione) * Tipo.fattore, weight: p, design: disegno)
+            return TemaCarta.font(dimensione: leggibile(dimensione) * Tipo.fattore, peso: p, disegno: disegno)
         }
 
         /// Come prima della scala leggibile (solo la Dimensione del testo): numeri dei badge, mese delle tessere,
@@ -403,7 +403,7 @@ enum Tema {
         static func sfFisso(_ dimensione: CGFloat, _ peso: Font.Weight = .regular, arrotondato: Bool = false) -> Font {
             let (disegno, p) = TemaCarta.disegno(dimensione: dimensione, peso: peso, maiuscolo: false,
                                                  disegno: arrotondato ? .rounded : .default, sogliaSerif: 20)
-            return Font.system(size: dimensione * Tipo.fattore, weight: p, design: disegno)
+            return TemaCarta.font(dimensione: dimensione * Tipo.fattore, peso: p, disegno: disegno)
         }
 
         /// letter-spacing in em → tracking in punti.

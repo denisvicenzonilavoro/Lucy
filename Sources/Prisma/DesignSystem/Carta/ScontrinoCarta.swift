@@ -1,7 +1,7 @@
 import SwiftUI
 
 // Lo scontrino dello stile Carta (NOVITÀ 6, template `.receipt`): un foglietto di carta con il bordo seghettato in
-// fondo, le righe in SF Mono, il totale in New York a contachilometri e il codice a barre «lo stesso conto di Prisma
+// fondo, le righe in SF Mono, il totale in Newsreader a contachilometri e il codice a barre «lo stesso conto di Prisma
 // AI». Le cifre arrivano da MotoreScontrino: qui solo il disegno. Segue la carta dell'app, giorno e notte.
 
 extension TemaCarta {

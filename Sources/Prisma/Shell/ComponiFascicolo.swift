@@ -249,7 +249,7 @@ struct ComponiFascicoloMac: View {
                         .environment(\.paletteDocumento, Colori.Documento.prisma)
                 }
             }
-            .prismaScalaTesto(1)
+            .paginaSuCarta()
             .frame(width: formato.width, height: formato.height)
             .scaleEffect(scala, anchor: .topLeading)
             .frame(width: formato.width * scala, height: formato.height * scala, alignment: .topLeading)

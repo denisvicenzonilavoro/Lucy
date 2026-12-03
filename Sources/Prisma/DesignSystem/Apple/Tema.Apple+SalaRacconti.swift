@@ -103,7 +103,7 @@ extension Tema.Apple {
             /// Margini interni: 40 sopra e sotto, 56 ai lati.
             static let margini = EdgeInsets(top: 40, leading: 56, bottom: 40, trailing: 56)
             static let carattereSopratitolo = C(dimensione: 11, peso: .bold, tracking: 1.6, maiuscolo: true)
-            /// Il testo: serif (New York, decisione 80) 17, interlinea 1,72.
+            /// Il testo: serif (decisione 80: Newsreader con lo stile Carta, New York sull'iPhone e nel PDF) 17, interlinea 1,72.
             static let testo = C(dimensione: 17, peso: .regular, interlinea: 1.72, disegno: .serif)
             static let spazioSopraTesto: CGFloat = 16
             static let caratterePiede = C(dimensione: 10.5, peso: .regular)

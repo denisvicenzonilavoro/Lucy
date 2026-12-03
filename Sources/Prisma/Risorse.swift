@@ -142,6 +142,13 @@ enum Risorse {
             print("ERRORE: confini del Territorio non leggibili dal bundle")
             return 1
         }
+        // Newsreader, il serif dello stile Carta: registrato, tondo e corsivo veri (non un carattere di ripiego)
+        guard CaratteriCarta.registrati,
+              CaratteriCarta.ctFont(dimensione: 17, peso: .regular, corsivo: false, cifre: false) != nil,
+              CaratteriCarta.ctFont(dimensione: 17, peso: .regular, corsivo: true, cifre: false) != nil else {
+            print("ERRORE: Newsreader (Risorse/\(CaratteriCarta.cartella)) non registrato o incompleto")
+            return 1
+        }
         print("OK: risorse trovate in \(bundle.bundlePath)")
         return 0
     }

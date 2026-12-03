@@ -206,7 +206,7 @@ enum TemaCarta {
 
     // MARK: - Moduli (il nuovo impegno dell'Agenda, 25 novembre 2026)
 
-    /// Un modulo su carta: testata con l'occhiello in SF Mono, il titolo in New York e la sottolineatura dorata; i campi
+    /// Un modulo su carta: testata con l'occhiello in SF Mono, il titolo in Newsreader e la sottolineatura dorata; i campi
     /// in gruppi (schede con il filo), l'etichetta sopra il controllo; il piede con i pulsanti a capsula allineati.
     enum Modulo {
         /// La misura del foglio.
@@ -216,7 +216,7 @@ enum TemaCarta {
         static let sopraTestata: CGFloat = 26
         static let sottoTestata: CGFloat = 18
         static let spazioGruppi: CGFloat = 18
-        /// Testata: occhiello 10,5 mono, titolo 28 New York medio, sottotitolo 13; la sottolineatura dorata 46×2,5.
+        /// Testata: occhiello 10,5 mono, titolo 28 Newsreader medio, sottotitolo 13; la sottolineatura dorata 46×2,5.
         static let occhiello = TestoCarta(dimensione: 10.5, peso: .medium, disegno: .monospaced)
         static let tracciaOcchiello: CGFloat = 1.2
         static let titolo = TestoCarta(dimensione: 28, peso: .medium, disegno: .serif)
@@ -224,7 +224,7 @@ enum TemaCarta {
         static let sottolineatura = CGSize(width: 46, height: 2.5)
         static let sopraSottolineatura: CGFloat = 6
         static let spazioTestata: CGFloat = 4
-        /// Un gruppo: scheda con il filo, raggio 14, padding 18×20; titolo del gruppo 17 New York, campi a 14.
+        /// Un gruppo: scheda con il filo, raggio 14, padding 18×20; titolo del gruppo 17 Newsreader, campi a 14.
         static let raggioGruppo: CGFloat = 14
         static let paddingGruppo = EdgeInsets(top: 16, leading: 20, bottom: 18, trailing: 20)
         static let titoloGruppo = TestoCarta(dimensione: 17, peso: .medium, disegno: .serif)
@@ -254,7 +254,7 @@ enum TemaCarta {
 
     // MARK: - Caratteri
 
-    /// Il disegno dei caratteri con lo stile Carta: New York (serif di sistema) per titoli e numeri grandi, SF Mono
+    /// Il disegno dei caratteri con lo stile Carta: serif (Newsreader, con `font`) per titoli e numeri grandi, SF Mono
     /// per le etichette in maiuscolo, SF Pro per il resto. `dimensione` è quella del tema, prima della scala del testo.
     /// `sogliaSerif`: da che dimensione un testo è un titolo. 17 per i gradini del tema Apple (che sono titoli da 17 in
     /// su), 20 per i caratteri generici (`Tema.Testo.sf`), così corpi, campi e pulsanti grandi restano in SF.
@@ -268,5 +268,27 @@ enum TemaCarta {
         }
         if maiuscolo { return (.monospaced, .regular) }
         return (disegno, peso)
+    }
+
+    /// true se un testo con questo disegno va in Newsreader: stile Carta (Mac e iPad), disegno serif e fuori dalle
+    /// pagine su carta (`documento`: PDF, stampa e le loro anteprime, che restano in New York come i prospetti).
+    /// Con il tema Apple (iPhone) mai: lì il serif resta New York, come prima.
+    static func newsreader(_ disegno: Font.Design, documento: Bool = false) -> Bool {
+        Tema.Stile.usaCarta && disegno == .serif && !documento && CaratteriCarta.registrati
+    }
+
+    /// L'unico punto in cui nascono i caratteri dello stile Carta (`TestoCarta`, `Tema.Apple.Carattere`,
+    /// `Tema.Testo.sf`, le icone): Newsreader quando `newsreader` lo chiede, altrimenti il carattere di sistema di
+    /// sempre. `dimensione` è quella finale, già moltiplicata per la scala del testo.
+    static func font(dimensione: CGFloat, peso: Font.Weight, disegno: Font.Design, corsivo: Bool = false,
+                     cifre: Bool = false, documento: Bool = false) -> Font {
+        if newsreader(disegno, documento: documento),
+           let font = CaratteriCarta.font(dimensione: dimensione, peso: peso, corsivo: corsivo, cifre: cifre) {
+            return font
+        }
+        var font = Font.system(size: dimensione, weight: peso, design: disegno)
+        if corsivo { font = font.italic() }
+        if cifre { font = font.monospacedDigit() }
+        return font
     }
 }

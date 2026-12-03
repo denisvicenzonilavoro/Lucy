@@ -186,7 +186,7 @@ private struct PaginaRiepilogoSpese: View {
             }
             .padding(C.margine)
         }
-        .prismaScalaTesto(1)
+        .paginaSuCarta()
     }
 
     private func voce(data: String?, testo: String, numero: String) -> some View {

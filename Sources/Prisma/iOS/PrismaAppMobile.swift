@@ -20,6 +20,8 @@ struct PrismaAppMobile: App {
         // Lo stile Carta sull'iPad, il tema Apple di prima sull'iPhone (scelta dell'utente del 23 novembre 2026):
         // va scelto prima di disegnare qualsiasi cosa
         Tema.Stile.attivo = Tema.Stile.perDispositivo(iPad: UIDevice.current.userInterfaceIdiom == .pad)
+        // Newsreader (stile Carta dell'iPad) registrato prima di ogni disegno, prove e istantanee comprese
+        _ = CaratteriCarta.registrati
         let argomenti = CommandLine.arguments
         /// Il valore dopo un'opzione, se c'è e non è un'altra opzione.
         func valore(_ i: Int) -> String? {

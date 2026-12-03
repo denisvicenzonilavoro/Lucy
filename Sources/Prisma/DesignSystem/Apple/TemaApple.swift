@@ -682,23 +682,46 @@ extension Tema.Apple {
         var interlinea: CGFloat? = nil
         var maiuscolo = false
         var tabellare = false
-        /// Il disegno del carattere: di sistema (SF) o, per la lettera dal futuro, serif (New York, decisione 80).
+        /// Il disegno del carattere: di sistema (SF) o, per la lettera dal futuro e le frasi di Lucy, serif
+        /// (Newsreader con lo stile Carta, New York sull'iPhone e sulla carta dei documenti).
         var disegno: Font.Design = .default
+        /// «Dimensione del testo» (`scalato`): moltiplica la dimensione, che resta quella del tema per scegliere
+        /// fra titolo e testo.
+        var scala: CGFloat = 1
 
         /// Interlinea propria di SF a cui si aggiunge lo spazio fra le righe.
         static let interlineaSistema: CGFloat = 1.2
 
-        /// Con lo stile Carta (Mac e iPad) titoli e numeri grandi in New York, etichette in maiuscolo in SF Mono.
-        var font: Font {
-            let (d, p) = TemaCarta.disegno(dimensione: dimensione, peso: peso, maiuscolo: maiuscolo, disegno: disegno)
-            let f = Font.system(size: dimensione, weight: p, design: d)
-            return tabellare ? f.monospacedDigit() : f
+        /// La dimensione disegnata: quella del tema per la scala del testo.
+        var misura: CGFloat { dimensione * scala }
+
+        /// Con lo stile Carta (Mac e iPad) titoli e numeri grandi in Newsreader, etichette in maiuscolo in SF Mono.
+        var font: Font { font(documento: false) }
+
+        /// Il carattere; `documento` (pagine su carta e PDF) tiene New York al posto di Newsreader.
+        func font(documento: Bool) -> Font {
+            let (d, p) = disegnoScelto
+            return TemaCarta.font(dimensione: misura, peso: p, disegno: d, cifre: tabellare, documento: documento)
+        }
+
+        /// true se il gradino si disegna in Newsreader.
+        func inNewsreader(documento: Bool = false) -> Bool {
+            TemaCarta.newsreader(disegnoScelto.0, documento: documento)
         }
 
         /// Spazio fra le righe per avvicinare l'interlinea CSS (mai negativo).
-        var spazioRighe: CGFloat {
+        var spazioRighe: CGFloat { spazioRighe(documento: false) }
+
+        /// Lo spazio fra le righe sull'altezza naturale del carattere vero: 1,0 per Newsreader, 1,2 per SF e New York.
+        func spazioRighe(documento: Bool) -> CGFloat {
             guard let i = interlinea else { return 0 }
-            return max(0, dimensione * (i - Self.interlineaSistema))
+            let naturale = inNewsreader(documento: documento) ? CaratteriCarta.interlineaNaturale : Self.interlineaSistema
+            return max(0, misura * (i - naturale))
+        }
+
+        /// Disegno e peso con lo stile attivo, scelti sulla dimensione del tema (non su quella ingrandita).
+        private var disegnoScelto: (Font.Design, Font.Weight) {
+            TemaCarta.disegno(dimensione: dimensione, peso: peso, maiuscolo: maiuscolo, disegno: disegno)
         }
 
         /// Lo stesso gradino con le cifre tabellari.

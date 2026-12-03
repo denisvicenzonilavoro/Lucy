@@ -1,0 +1,132 @@
+import CoreText
+import Foundation
+import SwiftUI
+
+/// Newsreader, il serif dello stile Carta per titoli, numeri grandi e frasi di Lucy (scelta dell'utente del
+/// 3 dicembre 2026, al posto di New York). È il carattere del marchio e di Lucy AI: Production Type per Google Fonts,
+/// SIL Open Font License 1.1 (testo in Risorse/Caratteri/OFL.txt, che viaggia con l'app come chiede la licenza).
+/// I due file variabili (assi peso e dimensione ottica) stanno in Risorse/Caratteri così come sono stati pubblicati.
+///
+/// Si registrano da codice, solo per Lucy (`.process`), all'avvio (`PrismaApp.init`, `PrismaAppMobile.init`) o al
+/// primo carattere chiesto: la cartella delle risorse cambia fra Mac, iPhone e iPad, quindi niente Info.plist.
+/// Se il file manca o non si registra non si ferma nulla: chi chiede il carattere riceve nil e resta su New York.
+/// Le viste non lo usano direttamente: passano da `TemaCarta.font`, che sceglie fra Newsreader e i caratteri di sistema.
+enum CaratteriCarta {
+    static let cartella = "Caratteri"
+    static let fileTondo = "Newsreader.ttf"
+    static let fileCorsivo = "Newsreader-Italic.ttf"
+    /// I nomi PostScript dei due file (l'istanza di base: dimensione ottica 16, peso 400).
+    static let nomeTondo = "Newsreader16pt-Regular"
+    static let nomeCorsivo = "Newsreader16pt-Italic"
+
+    /// Gli assi del carattere variabile: peso (`wght`, 200-800) e dimensione ottica (`opsz`, 6-72).
+    static let asseSpessore: UInt32 = 0x7767_6874
+    static let asseOttica: UInt32 = 0x6F70_737A
+    static let otticaMinima: CGFloat = 6
+    static let otticaMassima: CGFloat = 72
+
+    /// Altezza naturale della riga in multipli del corpo: ascendente 1470 + discendente 530 su 2000 unità, senza
+    /// spazio in più (SF e New York stanno intorno a 1,2). Serve a tradurre l'interlinea CSS del template.
+    static let interlineaNaturale: CGFloat = 1.0
+
+    /// Quanti caratteri già pronti si tengono in memoria: dimensioni del tema per tre scale del testo e pochi pesi
+    /// ne fanno qualche centinaio; oltre il tetto si ricomincia da zero.
+    static let massimoInMemoria = 600
+
+    /// true se i due file sono registrati (una volta sola per tutto il processo, al primo accesso).
+    static let registrati: Bool = registra(in: Risorse.cartella?.appendingPathComponent(cartella, isDirectory: true))
+
+    /// Registra i due file della cartella per questo processo. Un file già registrato (codice 105) va bene così.
+    @discardableResult
+    static func registra(in cartella: URL?) -> Bool {
+        guard let cartella else {
+            print("Newsreader: cartella delle risorse non trovata, resto su New York")
+            return false
+        }
+        return [fileTondo, fileCorsivo].allSatisfy { nome in
+            let url = cartella.appendingPathComponent(nome)
+            var errore: Unmanaged<CFError>?
+            if CTFontManagerRegisterFontsForURL(url as CFURL, .process, &errore) { return true }
+            let codice = errore.map { CFErrorGetCode($0.takeRetainedValue()) } ?? 0
+            if codice == CTFontManagerError.alreadyRegistered.rawValue { return true }
+            print("Newsreader: \(nome) non registrato (codice \(codice)), resto su New York")
+            return false
+        }
+    }
+
+    /// Il peso del carattere variabile per un peso di SwiftUI (Newsreader va da 200 a 800).
+    static func valorePeso(_ peso: Font.Weight) -> CGFloat {
+        switch peso {
+        case .ultraLight, .thin: return 200
+        case .light: return 300
+        case .medium: return 500
+        case .semibold: return 600
+        case .bold: return 700
+        case .heavy, .black: return 800
+        default: return 400
+        }
+    }
+
+    /// Newsreader alla dimensione data (già moltiplicata per la scala del testo), con il peso e la dimensione ottica
+    /// giusti; nil se il carattere non è registrato.
+    static func ctFont(dimensione: CGFloat, peso: Font.Weight, corsivo: Bool, cifre: Bool) -> CTFont? {
+        guard registrati else { return nil }
+        return ctFont(nome: corsivo ? nomeCorsivo : nomeTondo, dimensione: dimensione, peso: peso, cifre: cifre)
+    }
+
+    /// Il carattere con quel nome PostScript; nil se CoreText dà un ripiego (un altro carattere) al suo posto.
+    static func ctFont(nome: String, dimensione: CGFloat, peso: Font.Weight, cifre: Bool) -> CTFont? {
+        let ottica = min(max(dimensione, otticaMinima), otticaMassima)
+        var attributi: [CFString: Any] = [
+            kCTFontNameAttribute: nome,
+            kCTFontVariationAttribute: [
+                NSNumber(value: asseSpessore): valorePeso(peso),
+                NSNumber(value: asseOttica): ottica,
+            ],
+        ]
+        if cifre {
+            // Cifre tabellari (i numeri del contachilometri non ballano): nel tondo sono già tutte larghe uguali
+            attributi[kCTFontFeatureSettingsAttribute] = [[
+                kCTFontFeatureTypeIdentifierKey: kNumberSpacingType,
+                kCTFontFeatureSelectorIdentifierKey: kMonospacedNumbersSelector,
+            ]]
+        }
+        let font = CTFontCreateWithFontDescriptor(CTFontDescriptorCreateWithAttributes(attributi as CFDictionary),
+                                                  dimensione, nil)
+        return (CTFontCopyPostScriptName(font) as String).hasPrefix(nome) ? font : nil
+    }
+
+    /// Il carattere per SwiftUI, tenuto in memoria: lo stesso valore a ogni disegno, così SwiftUI non rifà
+    /// l'impaginazione e ogni corpo non crea un carattere nuovo. nil se Newsreader non è registrato.
+    static func font(dimensione: CGFloat, peso: Font.Weight, corsivo: Bool, cifre: Bool) -> Font? {
+        let chiave = ChiaveCarattere(dimensione: dimensione, peso: valorePeso(peso), corsivo: corsivo, cifre: cifre)
+        return memoria.font(chiave) {
+            ctFont(dimensione: dimensione, peso: peso, corsivo: corsivo, cifre: cifre).map { Font($0) }
+        }
+    }
+
+    private static let memoria = MemoriaCaratteri()
+}
+
+private struct ChiaveCarattere: Hashable {
+    let dimensione: CGFloat
+    let peso: CGFloat
+    let corsivo: Bool
+    let cifre: Bool
+}
+
+/// I caratteri già creati: si leggono da ogni `body`, anche fuori dal thread principale (istantanee, PDF).
+private final class MemoriaCaratteri: @unchecked Sendable {
+    private var voci: [ChiaveCarattere: Font] = [:]
+    private let lucchetto = NSLock()
+
+    func font(_ chiave: ChiaveCarattere, crea: () -> Font?) -> Font? {
+        lucchetto.lock()
+        defer { lucchetto.unlock() }
+        if let font = voci[chiave] { return font }
+        guard let font = crea() else { return nil }
+        if voci.count >= CaratteriCarta.massimoInMemoria { voci.removeAll() }
+        voci[chiave] = font
+        return font
+    }
+}

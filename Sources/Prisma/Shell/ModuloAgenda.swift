@@ -118,7 +118,7 @@ struct ModuloAppuntamento: View {
 
     // MARK: - Lo stile Carta
 
-    /// Il foglio del nuovo impegno: testata con l'occhiello, il titolo in New York e la sottolineatura dorata; quattro
+    /// Il foglio del nuovo impegno: testata con l'occhiello, il titolo in Newsreader e la sottolineatura dorata; quattro
     /// gruppi (Cosa, Quando, Dove, Con chi) con l'etichetta sopra ogni campo; il piede con i pulsanti a capsula.
     private var moduloCarta: some View {
         let m = TemaCarta.Modulo.self
@@ -260,7 +260,7 @@ struct ModuloAppuntamento: View {
             .overlay(forma.strokeBorder(TemaCarta.Colore.filo2D, lineWidth: Tema.Misura.filo))
     }
 
-    /// Un gruppo: titolo in New York (con la nota in corsivo sotto, se c'è) e i campi, su una scheda con il filo.
+    /// Un gruppo: titolo in Newsreader (con la nota in corsivo sotto, se c'è) e i campi, su una scheda con il filo.
     private func gruppoCarta<C: View>(_ titolo: String, nota: String? = nil,
                                       @ViewBuilder _ contenuto: () -> C) -> some View {
         let m = TemaCarta.Modulo.self

@@ -198,6 +198,12 @@ extension Tema.Apple {
             static let angolo: CGFloat = Raggio.bollaPiccola
             /// Messaggi 14,5 con interlinea 1,55.
             static let messaggio = Carattere(dimensione: 14.5, peso: .regular, interlinea: 1.55)
+            /// Le frasi di Lucy (benvenuto, risposta in arrivo, risposta): con lo stile Carta (Mac e iPad) in
+            /// Newsreader 17, come la voce di Lucy in Lucy AI (l'occhio di Newsreader è più piccolo di SF, quindi il
+            /// corpo sale), interlinea 1,4; sull'iPhone come i messaggi. I messaggi dell'utente restano in SF.
+            static var messaggioLucy: Carattere {
+                Tema.Stile.usaCarta ? Carattere(dimensione: 17, peso: .regular, interlinea: 1.4, disegno: .serif) : messaggio
+            }
             /// Intestazione 12 semibold «Vera» o «Vera · Calcoli di Prisma», 4 sopra il testo.
             static let intestazione = Carattere(dimensione: 12, peso: .semibold)
             static let coloreIntestazione = Colore.inchiostro2

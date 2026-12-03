@@ -1,7 +1,7 @@
 import SwiftUI
 
 // La penna di Vera nello stile Carta (NOVITÀ 4, template `.pen-note` e `.tbtn.pentg`): note in blu stilografica,
-// New York corsivo, con il pennino davanti, che compaiono a margine con una piccola dissolvenza. Il pulsante «Note di
+// Newsreader corsivo, con il pennino davanti, che compaiono a margine con una piccola dissolvenza. Il pulsante «Note di
 // Vera» nella testa della finestra le accende e le spegne; davanti al cliente non ci sono mai (`StatoShell.notePenna`).
 
 extension TemaCarta {

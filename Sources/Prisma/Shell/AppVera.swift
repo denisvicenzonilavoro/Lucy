@@ -674,7 +674,7 @@ extension CorpoAppVera {
                 .foregroundColor(b.coloreIntestazione)
                 .padding(.bottom, b.sottoIntestazione)
             Text(fraseBenvenuto)
-                .carattereApple(b.messaggio)
+                .carattereApple(b.messaggioLucy)
                 .foregroundColor(b.testo)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -994,7 +994,7 @@ struct NuvolaInArrivo: View {
                 }
             } else {
                 TestoProgressivo(testo: flusso.testo, staffetta: .consegna, avanza: avanza)
-                    .carattereApple(b.messaggio)
+                    .carattereApple(b.messaggioLucy)
                     .foregroundColor(b.testo)
             }
         }
@@ -1131,7 +1131,7 @@ struct NuvolaVera: View {
             // «Mai a caso»: il rimando alla fonte dopo ogni cifra («20.800 €¹»)
             TestoProgressivo(testo: Self.testoConRimandi(messaggio), anima: nuova, staffetta: nuova ? .riceve : .nessuna,
                              avanza: avanza, finito: { testoScritto = true })
-                .carattereApple(b.messaggio)
+                .carattereApple(b.messaggioLucy)
                 .foregroundColor(b.testo)
                 .textSelection(.enabled)
             if resto {

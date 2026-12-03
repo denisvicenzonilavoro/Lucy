@@ -932,7 +932,7 @@ private struct PenaliCatalogo: View {
 
 // MARK: - I pezzi piccoli
 
-/// Un gruppo su carta: titolo in New York (con la nota in corsivo sotto) e il contenuto, su una scheda con il filo.
+/// Un gruppo su carta: titolo in Newsreader (con la nota in corsivo sotto) e il contenuto, su una scheda con il filo.
 private struct GruppoCatalogo<Contenuto: View>: View {
     let titolo: String
     let nota: String?

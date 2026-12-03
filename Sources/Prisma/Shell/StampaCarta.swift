@@ -189,9 +189,11 @@ enum StampaCarta {
             // Un pool per pagina: il grafo e le risorse temporanee di ogni pagina si liberano subito,
             // non alla fine dell'evento (un fascicolo ha decine di pagine e il Mac 8 GB)
             autoreleasepool {
-                // Sempre chiaro, con le etichette dei canali da stampa: la carta non va mai in scuro
+                // Sempre chiaro, con le etichette dei canali da stampa: la carta non va mai in scuro. I serif restano
+                // New York come nei prospetti (Newsreader è dello schermo, `paginaSuCarta`)
                 let renderer = ImageRenderer(content: pagina.frame(width: d.formato.width, height: d.formato.height)
                     .environment(\.etichetteStampa, true)
+                    .environment(\.paginaSuCarta, true)
                     .environment(\.colorScheme, .light))
                 renderer.proposedSize = ProposedViewSize(d.formato)
                 contesto.beginPDFPage(nil)

@@ -1103,7 +1103,7 @@ private struct FoglioFatturaAnteprima: View, Equatable {
         let pagina = FatturaCarta.pagine(testi).first ?? AnyView(EmptyView())
         return pagina
             // La carta resta come sulla carta: «Dimensione del testo» non la ingrandisce
-            .prismaScalaTesto(1)
+            .paginaSuCarta()
             .frame(width: f.width, height: f.height)
             .scaleEffect(scala, anchor: .top)
             .frame(width: f.width * scala, height: f.height * scala, alignment: .top)

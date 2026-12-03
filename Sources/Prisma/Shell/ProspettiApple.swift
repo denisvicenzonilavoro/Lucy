@@ -1059,7 +1059,7 @@ private struct FoglioAnteprimaApple: View, Equatable {
     var body: some View {
         documento.pagine[min(max(indice, 0), documento.pagine.count - 1)]
             // La carta resta come sulla carta: «Dimensione del testo» non la ingrandisce
-            .prismaScalaTesto(1)
+            .paginaSuCarta()
             .frame(width: documento.formato.width, height: documento.formato.height)
     }
 }
