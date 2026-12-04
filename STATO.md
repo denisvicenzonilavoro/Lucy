@@ -1,110 +1,106 @@
 # A che punto siamo — Newsreader (ramo carta-newsreader)
 
-Aggiornato il 3 dicembre 2026 a fine giornata. Si riprende da qui.
+Aggiornato il 4 dicembre 2026 alle 15:45. L'utente è uscito: si riprende da qui.
 
 ## In breve
 
 - Il ramo `carta-newsreader` porta Newsreader su titoli, numeri grandi e frasi di Lucy (stile Carta, Mac e iPad).
-  Ultimo commit di codice: `9cb0556`.
-- **Newsreader non entra in main senza il sì dell'utente**: prima l'utente vuole vedere le schermate prima e dopo.
-- Il ramo senza Mistral in cloud è già in main (PR n. 12, commit `5af4605`).
+  Le modifiche A-F sono fatte e provate (commit `0d3a664`).
+- **Restano 3 difetti da correggere** (sotto, con la causa e la correzione proposta). Nessuna modifica al codice è
+  a metà: il lavoro sul codice riparte dalle correzioni.
+- Pagina provvisoria con le schermate prima e dopo e i 3 difetti segnati:
+  https://claude.ai/artifact/56p4Aia7oSJ9rA4MKpnf6h (va aggiornata con la versione definitiva, stesso indirizzo;
+  i file della pagina sono in `Schermate/pagina/`).
+- **Newsreader non entra in main senza il sì dell'utente.** Il controllo finale su GitHub si lancia solo prima di
+  unire in main.
+- La copia del ramo di partenza per il «prima» (`.claude/worktrees/prima`, main al commit `5af4605`) si cancella solo
+  dopo che l'utente ha visto la pagina definitiva.
 
-## Build 47125014331 (commit 9cb0556, Mac Intel, completa)
+## Fatto il 4 dicembre (tutto sul Mac dell'utente)
 
-https://github.com/denisvicenzonilavoro/Lucy/actions/runs/47125014331
+- Nuova regola nel CLAUDE.md: build, prove e schermate sul Mac dell'utente, GitHub solo come controllo finale
+  (commit `33f368c`, poi `d0076be` con i tempi veri: in release ogni build ricompila tutto, circa 12 minuti).
+- `Supporto/iOS/locale.sh`: iPhone e iPad sul Mac, un simulatore alla volta (compilazione circa 14 minuti, iPhone e
+  iPad con prove e schermate in tutto circa 49 minuti).
+- Schermate «prima» (main, senza Newsreader): Mac 1.186 + 10 con il testo grande, iPad 118, in `Schermate/prima/`.
+- **Modifiche A-F** (commit `0d3a664`):
+  - A: Newsreader riconosciuto dal file (`CaratteriCarta.vieneDalFile`). Prova rossa con il controllo di prima
+    (7 errori) e verde con la correzione, su Mac e iPhone.
+  - B: `.kerning` sui testi in Newsreader (`spaziaturaLettere`); la «fi» resta legata (verificato nelle schermate).
+  - C: «Lavoro / Conversazione» non si stringe più (`fixedSize`) e nelle testate lo spazio vuoto prende solo ciò che
+    avanza (`layoutPriority(-1)`). Ora si legge intero.
+  - D: presa visione al tavolo in semibold. E: niente da fare. F: 5 giri pesanti e la riga «stile misurato».
+- **Prove sul Mac, tutte verdi:** `costruisci-mac.sh --prove`, `--prova-tavolo`, `--prova-realta`,
+  `--prova-carico`, `--prova-prospetti`, `--prova-fluidita` (limite di 3 s non toccato; «stile misurato: Carta
+  (Newsreader)»; 200 clienti, apri Incontri 908 ms). **iPhone:** tutte le prove verdi, compresi i 18 punti.
+  **iPad:** risorse e realtà aumentata verdi.
+- Schermate «dopo» (commit `0d3a664`): Mac 1.186 + 10 (testo grande), iPhone 76, iPad 118, in `Schermate/dopo/`.
+  La build buona del Mac è copiata in `Schermate/app/Prisma-dopo.app`.
+- Confronto del Mac: 20 schermate identiche (i PDF, giusto così), 1.166 cambiate.
+- Revisione a una a una (workflow di revisori più verifica avversaria):
+  - giro 1, scene 1-400 (gruppi 1-4): 20 dei 23 problemi di ieri risolti; i 3 non risolti sono il difetto 1;
+    A, B, C e il testo grande a posto; trovati i difetti 2 e 3.
+  - giro 2, scene 401-796 (gruppi 5-8): vedi «Giro 2» qui sotto.
+  - L'iPad non è ancora stato rivisto a una a una.
+- Strumenti (fuori da git, in `Schermate/strumenti/`): `confronta` (differenze, immagini affiancate e impilate,
+  riduzioni), `prepara.py` (gruppi per i revisori), `indagine-titolo/` (i programmi della ricerca sul difetto 1).
+  Elenchi e risultati in `Schermate/confronto/`, i registri in `Schermate/log/`.
 
-- **Tentativo 1: rosso.** Su tutto il Mac è fallita una sola prova, quella di velocità «200 clienti · apri Incontri»:
-  3629 ms contro il limite di 3 s (giri: riscaldamento 1365 ms, poi 4982 e 2276 ms). Il resto è passato
-  (9.554 controlli, compresi tutti quelli nuovi di Newsreader). Per lo stop non sono state fatte le prove di
-  «Lucy ovunque» e del film, i controlli di Mercato e della fattura e le schermate del Mac.
-- iPhone e iPad: lavori verdi, schermate già scaricate e confrontate (vedi sotto).
-- **Tentativo 2: in corso.** Rilanciato solo il lavoro del Mac, uguale (Intel, completa), con il sì dell'utente.
-  Partito il 3 dicembre alle 19:47; fine attesa verso mezzanotte. Il limite di 3 s della prova **non va alzato**.
-- Domani, per prima cosa: leggere l'esito (`gh run view 47125014331`).
-  - Se è verde: scaricare le anteprime del Mac e confrontarle con quelle di prima.
-  - Se «apri Incontri» è di nuovo rosso: guardare se nello stesso momento rallentano anche le azioni senza testo,
-    per esempio «sposta Clienti (un passo)». Se sì, è la macchina di GitHub.
+## Due cose che non dipendono dal carattere
 
-## Indagine: perché Incontri era passato da 0,9 a 1,25 s (conclusa)
+- **Barre di scorrimento.** Nel pomeriggio era collegato un mouse (Logitech G402) e il Mac mostra le barre fisse:
+  nelle schermate «dopo» le aree che scorrono sono più strette di circa 15 punti. Al prossimo giro di schermate
+  lanciare l'app con le barre nascoste: aggiungere `-AppleShowScrollBars WhenScrolling` agli argomenti di
+  `Prisma --istantanee` (prima provarlo su una scena con `--solo` e controllare che le barre spariscano; se l'app
+  rifiuta l'argomento, staccare il mouse).
+- **Ora vera nelle schermate.** Il saluto della scrivania (`ScrivaniaCarta.saluto`, dentro un `TimelineView`),
+  l'avviso dell'incontro delle 11, l'ora nella mini Lucy e quella del tavolo leggono l'ora del Mac e non le 10:24
+  fisse. Difetto vecchio delle istantanee, non di Newsreader: da sistemare a parte, con il sì dell'utente.
 
-- **Il carattere non viene caricato più volte.** I file si registrano una volta sola all'avvio
-  (`CaratteriCarta.registrati`, pochi ms). Ogni misura e peso si crea una volta e si riusa (`MemoriaCaratteri`).
-- **Nella prova di velocità su GitHub Newsreader non viene proprio usato.** Senza scheda grafica
-  (`PRISMA_SENZA_METAL=1`, build.yml) la prova gira nello stile Apple (`ProvaFluidita.swift`, righe 95-97, dal 24
-  novembre). Lì ogni testo usa i caratteri di sistema di prima.
-- **Quindi la differenza viene dalla macchina di GitHub.**
-  - Senza Newsreader Incontri aveva già dato 877, 941 e 1083 ms.
-  - Nella corsa del mattino tutte le azioni hanno rallentato insieme tra le 12:45:06 e le 12:45:34, anche spostare
-    una finestra (da 29 a 59 ms). Incontri è stato misurato alle 12:45:07.
-- **Trovate due cose vere** (valgono per Mac e iPad in stile Carta, non per la prova su GitHub):
-  1. **Difetto dei 18 punti.** A 18 punti esatti, con peso 500 o più (anche con «Testo in grassetto»), CoreText
-     dà l'istanza con nome «NewsreaderRoman-Medium», «-SemiBold», «NewsreaderItalic-…». Il controllo
-     `hasPrefix(nome)` (`CaratteriCarta.swift`, riga 116) la scarta. Così il testo esce in New York e, siccome il nil
-     non va in memoria, il carattere si ricrea a ogni disegno.
-     Esempi: `titoloCard` di Posizioni, `numeroTessera` di Lucy, `valorePiccola` di Lucy ovunque.
-  2. **Spaziatura delle lettere.** Con `.tracking` CoreText ricrea una copia di Newsreader quasi a ogni riga:
-     impaginazione +25% rispetto a New York su schermate piene di testi serif.
-     Con `.kerning` le lettere restano negli stessi punti e la velocità torna come New York. Unica differenza
-     visibile: restano unite le legature «fi» e «ffi».
+## I 3 difetti da correggere (prossimo lavoro)
 
-## Confronto delle schermate dell'iPad (fatto)
+1. **Il titolo nel lettore dei documenti sale di circa 10 punti** (`LettoreDocumento.swift`, `titolo`, e lo stesso
+   campo in `DettaglioDocumento.swift`). Scene: 25, 26, 68, 161, 191, 280, 1304.
+   - Causa trovata: il `TextField` di SwiftUI disegna Newsreader più in alto; lo spostamento cresce con la misura
+     (nulla a 13 punti, 10 a 24, 19 a 40). Un `Text` in Newsreader no, il `TextField` in New York no, un
+     `NSTextField` di AppKit no. Non dipendono dal kerning né dalle misure `usWin` del file. Neanche
+     `TextField(axis: .vertical)` aiuta. Programmi di prova in `Schermate/strumenti/indagine-titolo/`
+     (`xcrun swiftc -O campo3.swift -o campo3 && ./campo3 <progetto>/Sources/Prisma/Risorse/Caratteri`).
+   - Correzione proposta: mostrare il titolo come `Text` (Newsreader, al posto giusto) e passare al `TextField` solo
+     quando lo si modifica (doppio clic, come dice il commento), oppure trovare con il programma di prova un modo di
+     dare il carattere al campo che non lo sposti. Una prova in `ProvaTemaCarta` se il rimedio si può misurare.
+2. **«Note di Lucy» va a capo nella finestra di Lucy stretta** (scena 55; testata di `AzioniVera` in `AppVera.swift`).
+   Effetto della correzione C. Correzione proposta: `lineLimit(1)` e `fixedSize` sui pulsanti della testata e, se
+   non entrano, una versione più corta con `ViewThatFits` (per esempio solo le icone), senza tornare a stringere
+   «Lavoro / Conversazione».
+3. **Alcuni testi hanno perso le grazie** in «Mostra al cliente» (barra dei capitoli a 15,5 punti, scene 70, 1012,
+   1013…) e con il testo grande (titoli del quadro del cliente, testo-grande/5). Causa: il commit `10b9ca1`
+   («Dimensione del testo non trasforma più il corpo in titolo») sceglie fra serif e SF sulla misura del tema e non
+   su quella ingrandita; in main era su quella ingrandita (`VistaCliente` ingrandisce i testi con
+   `prismaScalaTesto`). Correzione proposta, per non cambiare l'aspetto senza il sì dell'utente: in
+   `Tema.Apple.Carattere.disegnoScelto` usare `misura` invece di `dimensione`, tenendo il disegno serif esplicito
+   (le frasi di Lucy restano serif con il testo grande: questo era un difetto di main). Aggiornare le prove in
+   `ProvaTemaCarta` (riga «con il testo molto grande il corpo resta in SF») e aggiungerne una per la barra dei
+   capitoli ingrandita. Dirlo all'utente: è lui a scegliere se tenere la regola nuova.
 
-Le 59 schermate sono confrontate di giorno e di notte. Le schermate di prima sono del 26 novembre: le differenze di
-data non contano.
+Dopo le correzioni (TDD: prove prima, rosse, poi verdi):
+`bash Supporto/costruisci-mac.sh --prove`, poi `--prova-fluidita`, le schermate del Mac con le barre nascoste
+(`Schermate/dopo/mac`, sostituendo quelle di oggi), `bash Supporto/iOS/locale.sh Schermate/dopo/ios --prove`, il
+confronto, una revisione delle scene cambiate (anche l'iPad, non ancora rivisto a una a una) e la pagina definitiva.
 
-- 104 immagini su 118 a posto: Newsreader alla stessa altezza di prima, niente tagli, cifre staccate.
-- Differenze vere:
-  - **Lucy (9-vera):** nel selettore «Lavoro / Conversazione» spunta un pezzo della «a» accanto alla «L».
-    Il selettore era già stretto prima.
-  - **Tavolo, presa visione (52):** la frase e il titolo sono più leggeri (peso medio di Newsreader).
-  - **Gioco del rischio (56) e Messaggi (498):** il titolo ora sta su una riga e il resto si sposta. Più pulito.
-  - **Analisi 360 (12):** i titoli delle schede si rimpiccioliscono meno, quindi qualche pixel di spostamento.
-  - **Simulazioni (8) e Confronti (15):** 1 pixel di spostamento sotto la cifra grande, invisibile.
-- iPhone: nessun Newsreader, solo differenze di data.
+## Giro 2 della revisione
 
-## Scelte dell'utente (3 dicembre): da fare, tutte in un solo commit sul ramo
-
-Non ancora iniziate.
-
-- **A — sì.** Correggere il difetto dei 18 punti: riconoscere Newsreader dalla famiglia o dal file invece che
-  dall'inizio del nome PostScript, e continuare a scartare un vero ripiego.
-  Aggiungere a `ProvaTemaCarta` i 18 punti con pesi 500, 600 e 700 e con «Testo in grassetto».
-- **B — sì.** Per i testi in Newsreader dare la spaziatura con `.kerning` al posto di `.tracking`
-  (`ScalaTestoApple.swift`, riga 74, scegliendo con `TemaCarta.newsreader`). Stessa cosa per le spaziature scritte a
-  mano su cifre serif, come il numero del giorno in `ScrivaniaCarta`. Poi controllare nelle schermate le parole con
-  «fi» e «ffi».
-- **C — sì.** Sistemare il selettore «Lavoro / Conversazione» nella chat di Lucy sull'iPad dandogli abbastanza
-  spazio (`Shell/AppVera.swift`).
-- **D — semigrassetto.** La frase «Presa visione del documento: non costituisce firma contrattuale» e il suo titolo
-  vanno in semigrassetto (peso 600) invece che medio. Il testo è in `Tavolo/ProtocolloTavolo.swift`; va trovata la
-  vista che lo disegna sull'iPad.
-- **E — sì, tenere così.** I testi che ora stanno su una riga (gioco del rischio, Messaggi, Analisi 360) restano così.
-- **F — sì.** Prova di velocità:
-  - con 200 clienti 4-5 giri invece di 2 (`giriPesanti`, `ProvaFluidita.swift`, riga 53), **senza cambiare il limite
-    di 3 s**; tenere d'occhio la durata totale (punta a 300 s, si ferma a 420 s);
-  - una riga nel riepilogo tipo «stile misurato: Apple (Newsreader non in uso)» quando gira senza Metal.
-
-Dopo le modifiche: controlli veloci sul Mac (`xcrun swiftc -parse`, `git diff --check`,
-`bash Supporto/controlli-locali.sh --statici`), push e build Intel completa
-(`gh workflow run build.yml --ref carta-newsreader -f runner=intel -f completa=true`).
-
-**Attenzione:** un nuovo lancio sullo stesso ramo annulla quello in corso. Prima di lanciare, aspettare la fine del
-tentativo 2.
+In corso alle 15:45 di oggi: i risultati, se arrivano, sono riportati qui sotto; altrimenti va rilanciato
+(`Schermate/confronto/gruppo-mac-5.tsv` … `gruppo-mac-8.tsv`) dopo le nuove schermate.
 
 ## Cosa resta, in ordine
 
-1. Esito del tentativo 2 della build 47125014331. Poi confronto delle schermate del Mac con quelle di prima e
-   controllo che i 23 problemi trovati sul Mac siano risolti.
-2. Le modifiche A-F (con D in semigrassetto), la build completa e il nuovo controllo delle schermate di Mac e iPad.
-3. La pagina con le schermate prima e dopo di Mac e iPad, da mandare all'utente.
-4. Solo con il sì dell'utente: unire prima main (`5af4605`) nel ramo, con possibili conflitti in CLAUDE.md, e poi
-   unire Newsreader in main.
-5. Poi il punto 3 (pulizia):
-   - README e RIPRENDI-IN-CLOUD con i nomi Lucy;
-   - workflow «Build Lucy»;
-   - rami vecchi da cancellare;
-   - nuova release, con il sì dell'utente.
+1. Le correzioni dei 3 difetti, con le prove.
+2. Build e prove sul Mac, schermate «dopo» di Mac e iPad da rifare, confronto e revisione.
+3. La pagina definitiva, allo stesso indirizzo; poi cancellare `.claude/worktrees/prima` e
+   `Schermate/log/build-xcodebuild-interrotta`.
+4. Solo con il sì dell'utente: controllo finale su GitHub
+   (`gh workflow run build.yml --ref carta-newsreader -f completa=false`) e unione di Newsreader in main.
+5. Poi il punto 3 (pulizia): README e RIPRENDI-IN-CLOUD con i nomi Lucy, workflow «Build Lucy», rami vecchi, nuova
+   release con il sì dell'utente.
 6. Per ultimo il punto 2: il video (ramo `video-presentazione`).
-
-Gli appunti di lavoro di oggi (schermate scaricate, immagini affiancate, programmi di prova dell'indagine) erano in una
-cartella temporanea della sessione, che può sparire. Qui sopra c'è tutto quello che serve per ripartire.
