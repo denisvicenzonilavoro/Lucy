@@ -1,6 +1,6 @@
 # A che punto siamo — Newsreader (ramo carta-newsreader)
 
-Aggiornato il 4 dicembre 2026 alle 15:45. L'utente è uscito: si riprende da qui.
+Aggiornato il 4 dicembre 2026 verso le 15, prima della pausa delle 16: si riprende da qui.
 
 ## In breve
 
@@ -8,7 +8,7 @@ Aggiornato il 4 dicembre 2026 alle 15:45. L'utente è uscito: si riprende da qui
   Le modifiche A-F sono fatte e provate (commit `0d3a664`).
 - **Restano 4 difetti** (sotto, con la causa e la correzione proposta; il primo forse è solo delle istantanee).
   Nessuna modifica al codice è a metà: il lavoro sul codice riparte dalle correzioni.
-- Pagina provvisoria con le schermate prima e dopo e i 3 difetti segnati:
+- Pagina provvisoria con le schermate prima e dopo, i 4 difetti segnati e l'esito delle revisioni:
   https://claude.ai/artifact/56p4Aia7oSJ9rA4MKpnf6h (va aggiornata con la versione definitiva, stesso indirizzo;
   i file della pagina sono in `Schermate/pagina/`).
 - **Newsreader non entra in main senza il sì dell'utente.** Il controllo finale su GitHub si lancia solo prima di
@@ -96,7 +96,7 @@ Aggiornato il 4 dicembre 2026 alle 15:45. L'utente è uscito: si riprende da qui
 Dopo le correzioni (TDD: prove prima, rosse, poi verdi):
 `bash Supporto/costruisci-mac.sh --prove`, poi `--prova-fluidita`, le schermate del Mac con le barre nascoste
 (`Schermate/dopo/mac`, sostituendo quelle di oggi), `bash Supporto/iOS/locale.sh Schermate/dopo/ios --prove`, il
-confronto, una revisione delle scene cambiate (anche l'iPad, non ancora rivisto a una a una) e la pagina definitiva.
+confronto, una revisione delle scene cambiate (Mac e iPad) e la pagina definitiva.
 
 ## Giro 2 della revisione (Mac, scene 401-796: fatto)
 
@@ -117,10 +117,13 @@ Le segnalazioni «già prima» (non dipendono da Newsreader, da valutare un'altr
 
 ## Revisione dell'iPad
 
-112 schermate cambiate su 118 (identiche: tavolo pagina e neutro, apertura di notte). Revisione in corso alle 15:00
-del 4 dicembre (`Schermate/confronto/gruppo-ipad-1.tsv` e `-2.tsv`, immagini affiancate in
-`Schermate/confronto/ipad-affiancate/`): l'esito, se arriva in tempo, è qui sotto; altrimenti va rifatta dopo le
-nuove schermate.
+112 schermate cambiate su 118 (identiche: tavolo pagina e neutro, apertura di notte), tutte guardate da due
+revisori con la verifica avversaria: **nessun difetto nuovo**. Le 10 segnalazioni c'erano già prima, uguali (la
+sottolineatura dorata del saluto che tocca la riga sotto, la scheda di Messaggi senza margine a destra, il microfono
+quasi invisibile in «Nota veloce» e simili): da valutare un'altra volta con l'utente, non dipendono da Newsreader.
+Sull'iPad funzionano D (presa visione), B (le «fi» unite) ed E (titoli su una riga); i PDF restano in New York;
+D1, D2 e D3 non compaiono. Esito completo in `Schermate/confronto/ipad-revisione.json`. Dopo le correzioni basta
+rivedere le scene che cambiano.
 
 ## Cosa resta, in ordine
 
