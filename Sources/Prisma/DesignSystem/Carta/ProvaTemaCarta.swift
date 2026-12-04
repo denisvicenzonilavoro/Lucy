@@ -18,6 +18,7 @@ enum ProvaTemaCarta {
         contrasti(verifica)
         stile(verifica)
         newsreader(verifica)
+        istanzeConNome(verifica)
         sceltaNewsreader(verifica)
         memoriaSegni(verifica)
         grana(verifica)
@@ -110,9 +111,10 @@ enum ProvaTemaCarta {
             verifica.vero("Newsreader: tondo e corsivo si creano", false)
             return
         }
-        verifica.vero("Newsreader: il tondo è il file tondo", nomePostScript(tondo).hasPrefix(CaratteriCarta.nomeTondo))
+        verifica.vero("Newsreader: il tondo è il file tondo",
+                      CaratteriCarta.vieneDalFile(tondo, nome: CaratteriCarta.nomeTondo))
         verifica.vero("Newsreader: il corsivo è il file corsivo",
-                      nomePostScript(corsivo).hasPrefix(CaratteriCarta.nomeCorsivo)
+                      CaratteriCarta.vieneDalFile(corsivo, nome: CaratteriCarta.nomeCorsivo)
                           && CTFontGetSymbolicTraits(corsivo).contains(.traitItalic))
         verifica("Newsreader: peso medio a 500", variazione(tondo, CaratteriCarta.asseSpessore), 500, tolleranza: 0.5)
         verifica("Newsreader: peso leggero a 300", variazione(enorme, CaratteriCarta.asseSpessore), 300, tolleranza: 0.5)
@@ -143,6 +145,113 @@ enum ProvaTemaCarta {
                  fortissimo.map { variazione($0, CaratteriCarta.asseSpessore) } ?? -1, 800, tolleranza: 0.5)
         verifica.vero("Newsreader: nomi sconosciuti non danno un ripiego",
                       CaratteriCarta.ctFont(nome: "NonEsiste-Regular", dimensione: 17, peso: .regular, cifre: false) == nil)
+    }
+
+    /// La dimensione ottica delle sette istanze con nome dei due file (pesi da 200 a 800).
+    private static let otticaIstanze: CGFloat = 18
+
+    /// A 18 punti CoreText dà l'istanza con nome («NewsreaderRoman-SemiBold», «NewsreaderItalic-Medium»…) e non il
+    /// nome di base, e prima il carattere diventava New York (e si rifaceva a ogni disegno). Deve restare Newsreader,
+    /// dal file giusto e con il peso chiesto, con le cifre tabellari, con «Testo in grassetto» e a ogni dimensione
+    /// ottica; un ripiego vero (un nome che non c'è, New York, l'altro file) no.
+    private static func istanzeConNome(_ verifica: VerificaCalcoli) {
+        let corpo = otticaIstanze
+        let pesi: [Font.Weight] = [.ultraLight, .light, .regular, .medium, .semibold, .bold, .heavy]
+        var mancanti: [String] = []
+        for corsivo in [false, true] {
+            for peso in pesi {
+                for cifre in [false, true] {
+                    let font = CaratteriCarta.ctFont(dimensione: corpo, peso: peso, corsivo: corsivo, cifre: cifre)
+                    if !newsreaderVero(font, corsivo: corsivo, peso: CaratteriCarta.valorePeso(peso)) {
+                        mancanti.append(descrizione(corsivo, peso) + (cifre ? " con le cifre" : ""))
+                    }
+                }
+            }
+        }
+        verifica.vero("Newsreader: a 18 punti tondo e corsivo a ogni peso" + mancano(mancanti), mancanti.isEmpty)
+
+        // «Testo in grassetto» (iPad) a 18 punti: due gradini di peso in più, al massimo 800
+        let grassetti: [(Font.Weight, CGFloat)] = [(.regular, 600), (.medium, 700), (.semibold, 800), (.bold, 800)]
+        var deboli: [String] = []
+        for corsivo in [false, true] {
+            for (peso, atteso) in grassetti {
+                let font = CaratteriCarta.ctFont(dimensione: corpo, peso: peso, corsivo: corsivo, cifre: false,
+                                                 forte: true)
+                if !newsreaderVero(font, corsivo: corsivo, peso: atteso) {
+                    deboli.append(descrizione(corsivo, peso) + " → \(Int(atteso))")
+                }
+            }
+        }
+        verifica.vero("Newsreader: a 18 punti con «Testo in grassetto» il peso sale" + mancano(deboli), deboli.isEmpty)
+
+        // Ogni dimensione ottica intera e il corpo dell'orologio, a ogni peso: sempre Newsreader, mai un ripiego
+        let dimensioni = Array(stride(from: CaratteriCarta.otticaMinima, through: CaratteriCarta.otticaMassima, by: 1))
+            + [Tema.Apple.Carattere.oraBlocco.dimensione]
+        var fuori: [String] = []
+        for corsivo in [false, true] {
+            for dimensione in dimensioni {
+                for peso in pesi {
+                    let font = CaratteriCarta.ctFont(dimensione: dimensione, peso: peso, corsivo: corsivo, cifre: false)
+                    if !newsreaderVero(font, corsivo: corsivo, peso: CaratteriCarta.valorePeso(peso)) {
+                        fuori.append(descrizione(corsivo, peso) + " a \(Int(dimensione))")
+                    }
+                }
+            }
+        }
+        verifica.vero("Newsreader: a ogni dimensione ottica e a ogni peso" + mancano(fuori), fuori.isEmpty)
+
+        // Un ripiego vero si scarta: un nome che non c'è (CoreText dà Helvetica), New York, l'altro file
+        verifica.vero("Newsreader: un nome di Newsreader che non c'è non dà un ripiego",
+                      CaratteriCarta.ctFont(nome: "Newsreader16pt-Inesistente", dimensione: corpo, peso: .semibold,
+                                            cifre: false) == nil)
+        verifica.vero("Newsreader: New York non passa per Newsreader",
+                      newYork(corpo).map { !CaratteriCarta.vieneDalFile($0, nome: CaratteriCarta.nomeTondo) } ?? false)
+        if let tondo = CaratteriCarta.ctFont(dimensione: corpo, peso: .semibold, corsivo: false, cifre: false),
+           let corsivo = CaratteriCarta.ctFont(dimensione: corpo, peso: .semibold, corsivo: true, cifre: false) {
+            verifica.vero("Newsreader: il tondo non passa per il corsivo, né il corsivo per il tondo",
+                          !CaratteriCarta.vieneDalFile(tondo, nome: CaratteriCarta.nomeCorsivo)
+                              && !CaratteriCarta.vieneDalFile(corsivo, nome: CaratteriCarta.nomeTondo))
+        } else {
+            verifica.vero("Newsreader: tondo e corsivo a 18 punti per il confronto dei file", false)
+        }
+
+        // I casi che si vedono, dal carattere tenuto in memoria per SwiftUI (la memoria non tiene i nil: prima il
+        // carattere si rifaceva a ogni disegno)
+        let prima = Tema.Stile.attivo
+        defer { Tema.Stile.attivo = prima }
+        Tema.Stile.attivo = .carta
+        let casi: [(String, Tema.Apple.Carattere)] = [
+            ("il titolo della card «Le posizioni»", Tema.Apple.Posizioni.Quadro.titoloCard),
+            ("i numeri delle tessere nella colonna di Lucy", Tema.Apple.Vera.Colonna.numeroTessera),
+            ("i valori delle tessere piccole di Lucy ovunque", Tema.Apple.Ovunque.Telefono.valorePiccola),
+        ]
+        for (nome, carattere) in casi {
+            let (disegno, peso) = TemaCarta.disegno(dimensione: carattere.dimensione, peso: carattere.peso,
+                                                    maiuscolo: carattere.maiuscolo, disegno: carattere.disegno)
+            verifica.vero("Newsreader: \(nome) a 18 punti in Newsreader (non New York)",
+                          carattere.misura == corpo && disegno == .serif
+                              && CaratteriCarta.font(dimensione: carattere.misura, peso: peso, corsivo: false,
+                                                     cifre: carattere.tabellare) != nil)
+        }
+    }
+
+    /// true se il carattere c'è, viene dal file di Newsreader chiesto (tondo o corsivo) e ha il peso chiesto. CoreText
+    /// non elenca il peso quando è quello di base del file (il normale, 400).
+    private static func newsreaderVero(_ font: CTFont?, corsivo: Bool, peso: CGFloat) -> Bool {
+        guard let font else { return false }
+        let nome = corsivo ? CaratteriCarta.nomeCorsivo : CaratteriCarta.nomeTondo
+        let valori = CTFontCopyVariation(font) as? [NSNumber: NSNumber] ?? [:]
+        let spessore = valori[NSNumber(value: CaratteriCarta.asseSpessore)]?.doubleValue
+            ?? Double(CaratteriCarta.valorePeso(.regular))
+        return CaratteriCarta.vieneDalFile(font, nome: nome) && abs(spessore - Double(peso)) < 0.5
+    }
+
+    private static func descrizione(_ corsivo: Bool, _ peso: Font.Weight) -> String {
+        "\(corsivo ? "corsivo" : "tondo") \(Int(CaratteriCarta.valorePeso(peso)))"
+    }
+
+    private static func mancano(_ elenco: [String]) -> String {
+        elenco.isEmpty ? "" : " (mancano: \(elenco.joined(separator: ", ")))"
     }
 
     /// Dove va Newsreader: con lo stile Carta i serif (titoli, numeri grandi, frasi di Lucy) fuori dai documenti;
@@ -199,8 +308,6 @@ enum ProvaTemaCarta {
         verifica("Newsreader: con il tema Apple l'interlinea resta quella di SF",
                  Double(Car.fraseVera.spazioRighe), 19 * (1.3 - Double(Car.interlineaSistema)), tolleranza: 0.001)
     }
-
-    private static func nomePostScript(_ font: CTFont) -> String { CTFontCopyPostScriptName(font) as String }
 
     /// New York, il serif di sistema, al corpo dato: il confronto per la riga di Newsreader.
     private static func newYork(_ corpo: CGFloat) -> CTFont? {

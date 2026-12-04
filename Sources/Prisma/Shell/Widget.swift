@@ -282,7 +282,8 @@ private struct CorpoWidgetAgenda: View, Equatable {
                 .foregroundColor(Tema.Colore.rosso)
             Text(Formati.giorno.string(from: oggi))
                 .font(stretto ? Tema.Testo.Shell.giornoAgendaStretto : Tema.Testo.giornoAgenda)
-                .tracking(stretto ? Tema.Testo.Shell.spaziaturaGiornoAgendaStretto : Tema.Testo.spaziaturaGiornoAgenda)
+                .spaziaturaLettere(stretto ? Tema.Testo.Shell.spaziaturaGiornoAgendaStretto : Tema.Testo.spaziaturaGiornoAgenda,
+                                   disegno: .serif)
                 .foregroundColor(Tema.Colore.inchiostro)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -820,7 +821,7 @@ private struct CorpoWidgetPortafoglio: View, Equatable {
             VStack(alignment: .leading, spacing: m.rigaTestoSpazio) {
                 Text(Formati.euro(r.attivita))
                     .font(Tema.Testo.totale)
-                    .tracking(Tema.Testo.spaziaturaTotale)
+                    .spaziaturaLettere(Tema.Testo.spaziaturaTotale, disegno: .serif)
                     .foregroundColor(Tema.Colore.inchiostro)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)

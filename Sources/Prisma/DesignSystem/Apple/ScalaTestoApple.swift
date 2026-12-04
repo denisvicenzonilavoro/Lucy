@@ -8,6 +8,8 @@ import SwiftUI
 // La carta (prospetti, report, PDF) resta come sulla carta: fuori dall'albero delle viste (PDF e stampa) la scala
 // vale 1, e un'anteprima su carta a schermo la riporta a 1 con `.paginaSuCarta()`, che tiene anche i serif in
 // New York come nel PDF (a schermo, con lo stile Carta, sono in Newsreader).
+// La spaziatura delle lettere passa da `.spaziaturaLettere(_:newsreader:)` (o `disegno:`): `.kerning` sul testo in
+// Newsreader, `.tracking` su ogni altro carattere, come prima.
 
 private struct ChiaveScalaTestoApple: EnvironmentKey {
     static let defaultValue: CGFloat = 1
@@ -45,6 +47,35 @@ extension View {
     func paginaSuCarta() -> some View {
         prismaScalaTesto(1).environment(\.paginaSuCarta, true)
     }
+
+    /// La spaziatura delle lettere, in punti: `.kerning` se il testo è in Newsreader, `.tracking` per ogni altro
+    /// carattere (SF Pro, SF Mono, New York delle pagine su carta, il tema Apple dell'iPhone), come prima.
+    /// Newsreader non è un carattere di sistema: con `.tracking` CoreText lo copia quasi a ogni riga (per spegnere le
+    /// legature) e l'impaginazione rallenta di circa un quarto; `.kerning` con lo stesso valore mette ogni lettera
+    /// nello stesso punto ed è veloce come New York, e cambia solo che fi e ffi restano legate.
+    /// L'altra spaziatura va a zero (lo zero è «nessuna spaziatura»): così vale solo la più vicina al testo e non quella
+    /// di un contenitore, come quando c'era solo `.tracking`.
+    func spaziaturaLettere(_ valore: CGFloat, newsreader: Bool) -> some View {
+        kerning(newsreader ? valore : 0).tracking(newsreader ? 0 : valore)
+    }
+
+    /// Come `spaziaturaLettere(_:newsreader:)` per un testo di questo disegno: il serif è Newsreader con lo stile
+    /// Carta (`TemaCarta.newsreader`), New York sulle pagine su carta (`\.paginaSuCarta`) e con il tema Apple.
+    func spaziaturaLettere(_ valore: CGFloat, disegno: Font.Design) -> some View {
+        modifier(ModificatoreSpaziaturaLettere(valore: valore, disegno: disegno))
+    }
+}
+
+/// `.spaziaturaLettere(_:disegno:)`: Newsreader o no lo decidono il disegno e la pagina su carta dell'ambiente, come
+/// per il carattere (`.fontCarta`).
+private struct ModificatoreSpaziaturaLettere: ViewModifier {
+    let valore: CGFloat
+    let disegno: Font.Design
+    @Environment(\.paginaSuCarta) private var paginaSuCarta
+
+    func body(content: Content) -> some View {
+        content.spaziaturaLettere(valore, newsreader: TemaCarta.newsreader(disegno, documento: paginaSuCarta))
+    }
 }
 
 extension Tema.Apple.Carattere {
@@ -71,7 +102,7 @@ struct ModificatoreCarattereApple: ViewModifier {
         let c = carattere.scalato(scala)
         return content
             .font(c.font(documento: paginaSuCarta, grassetto: leggibilita == .bold))
-            .tracking(c.spaziatura(documento: paginaSuCarta))
+            .spaziaturaLettere(c.spaziatura(documento: paginaSuCarta), newsreader: c.inNewsreader(documento: paginaSuCarta))
             .lineSpacing(c.spazioRighe)
             .textCase(c.maiuscolo ? .uppercase : nil)
     }

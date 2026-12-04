@@ -297,7 +297,7 @@ struct TitoloStrumento: View {
                 .foregroundColor(Tema.Colore.inchiostroSecondario)
             Text(titolo)
                 .font(Tema.Testo.titoloImpostazioni)
-                .tracking(Tema.Testo.spaziaturaTitoloMedio)
+                .spaziaturaLettere(Tema.Testo.spaziaturaTitoloMedio, disegno: .serif)
                 .foregroundColor(Tema.Colore.inchiostro)
             if let testo {
                 Text(testo)

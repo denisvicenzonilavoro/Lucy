@@ -907,6 +907,10 @@ struct AzioniVera: View {
         let fermo = stato.veraPortafoglio || stato.veraInCorso
         return HStack(spacing: Tema.Apple.Vera.Testata.spazio) {
             SegmentatoPillola(selezione: modalita, voci: [(ModalitaVera.lavoro, "Lavoro"), (ModalitaVera.conversazione, "Conversazione")])
+                // Mai più stretto delle sue due voci, come i segmentati delle altre testate: senza, la riga in testa
+                // gli lasciava solo la sua parte dello spazio, i pulsanti accanto non cedono e «Lavoro» e
+                // «Conversazione» si tagliavano («L…», «C…») anche con la riga mezza vuota (iPad, 4 dicembre 2026)
+                .fixedSize()
                 .disabled(fermo)
                 .opacity(fermo ? Tema.Apple.Vera.Campo.opacitaSpento : 1)
                 .help(stato.veraPortafoglio ? "Sul portafoglio Lucy lavora sempre con le cifre di Lucy"

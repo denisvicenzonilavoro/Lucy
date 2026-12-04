@@ -336,7 +336,7 @@ struct VeraScrivania: View {
             VStack(spacing: m.spazioPiccolo) {
                 Text("Ciao, sono Lucy.")
                     .font(Tema.Testo.VeraScrivania.saluto)
-                    .tracking(Tema.Testo.VeraScrivania.spaziaturaSaluto)
+                    .spaziaturaLettere(Tema.Testo.VeraScrivania.spaziaturaSaluto, disegno: .serif)
                     .foregroundColor(c.testo)
                 Text(portafoglio ? "Chiedimi del portafoglio: ti mostro le cifre di Lucy."
                                  : "Chiedimi di \(stato.clienteAttivo?.nome ?? "un cliente"): ti mostro le cifre di Lucy.")

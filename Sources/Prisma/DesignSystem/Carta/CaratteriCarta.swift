@@ -18,7 +18,8 @@ enum CaratteriCarta {
     static let cartella = "Caratteri"
     static let fileTondo = "Newsreader.ttf"
     static let fileCorsivo = "Newsreader-Italic.ttf"
-    /// I nomi PostScript dei due file (l'istanza di base: dimensione ottica 16, peso 400).
+    /// I nomi PostScript dei due file (l'istanza di base: peso 400 e dimensione ottica 18, anche se il nome dice 16).
+    /// Si usano per chiedere il carattere a CoreText; il carattere ottenuto può portare un altro nome (`vieneDalFile`).
     static let nomeTondo = "Newsreader16pt-Regular"
     static let nomeCorsivo = "Newsreader16pt-Italic"
 
@@ -38,8 +39,11 @@ enum CaratteriCarta {
     /// ne fanno qualche centinaio; oltre il tetto si ricomincia da zero.
     static let massimoInMemoria = 600
 
+    /// La cartella dei due file nelle risorse dell'app; nil se le risorse non si trovano.
+    static let cartellaFile: URL? = Risorse.cartella?.appendingPathComponent(cartella, isDirectory: true)
+
     /// true se i due file sono registrati (una volta sola per tutto il processo, al primo accesso).
-    static let registrati: Bool = registra(in: Risorse.cartella?.appendingPathComponent(cartella, isDirectory: true))
+    static let registrati: Bool = registra(in: cartellaFile)
 
     /// Registra i due file della cartella per questo processo. Un file già registrato (codice 105) va bene così.
     @discardableResult
@@ -90,7 +94,8 @@ enum CaratteriCarta {
                       spessore: spessore(peso, forte: forte), cifre: cifre)
     }
 
-    /// Il carattere con quel nome PostScript; nil se CoreText dà un ripiego (un altro carattere) al suo posto.
+    /// Il carattere con quel nome PostScript (`nomeTondo` o `nomeCorsivo`); nil se CoreText dà un ripiego (un altro
+    /// carattere) al suo posto o per un nome che non è dei due file.
     static func ctFont(nome: String, dimensione: CGFloat, peso: Font.Weight, cifre: Bool) -> CTFont? {
         ctFont(nome: nome, dimensione: dimensione, spessore: valorePeso(peso), cifre: cifre)
     }
@@ -113,8 +118,34 @@ enum CaratteriCarta {
         }
         let font = CTFontCreateWithFontDescriptor(CTFontDescriptorCreateWithAttributes(attributi as CFDictionary),
                                                   dimensione, nil)
-        return (CTFontCopyPostScriptName(font) as String).hasPrefix(nome) ? font : nil
+        return vieneDalFile(font, nome: nome) ? font : nil
     }
+
+    /// true se il carattere viene dal file registrato con quel nome PostScript (`nomeTondo` o `nomeCorsivo`); false
+    /// per un ripiego di CoreText (un altro carattere, l'altro file) e per ogni altro nome.
+    /// Il nome PostScript del carattere ottenuto non basta: i due file hanno sette istanze con nome (pesi da 200 a 800)
+    /// alla dimensione ottica 18, e a 18 punti CoreText risponde con l'istanza del peso chiesto
+    /// («NewsreaderRoman-SemiBold», «NewsreaderItalic-Medium»…) al posto di «Newsreader16pt-…»; il file da cui viene
+    /// il carattere è invece sempre quello registrato (prova in `ProvaTemaCarta`, `--prova-calcoli`).
+    static func vieneDalFile(_ font: CTFont, nome: String) -> Bool {
+        guard let file = file(nome),
+              let atteso = cartellaFile?.appendingPathComponent(file),
+              let url = CTFontCopyAttribute(font, kCTFontURLAttribute) as? URL else { return false }
+        return percorso(url) == percorso(atteso)
+    }
+
+    /// Il file con quel nome PostScript; nil per un nome che non è dei due file.
+    private static func file(_ nome: String) -> String? {
+        switch nome {
+        case nomeTondo: return fileTondo
+        case nomeCorsivo: return fileCorsivo
+        default: return nil
+        }
+    }
+
+    /// Il percorso di un file con i collegamenti risolti, per confrontare due indirizzi dello stesso file
+    /// (`/tmp` e `/private/tmp`, `/var` e `/private/var`).
+    private static func percorso(_ url: URL) -> String { url.standardizedFileURL.resolvingSymlinksInPath().path }
 
     /// Il carattere per SwiftUI, tenuto in memoria: lo stesso valore a ogni disegno, così SwiftUI non rifà
     /// l'impaginazione e ogni corpo non crea un carattere nuovo. nil se Newsreader non è registrato.

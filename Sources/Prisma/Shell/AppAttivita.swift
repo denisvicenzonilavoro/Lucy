@@ -424,7 +424,7 @@ struct DettaglioAttivita: View {
                         .foregroundColor(Colori.Attivita.dettaglioOcchiello)
                     Text(attivita.titolo)
                         .font(Tema.Apple.AltreApp.Attivita.titoloDettaglio.fontLeggibile)
-                        .tracking(Tema.Apple.AltreApp.Attivita.titoloDettaglio.tracking)
+                        .spaziaturaLettere(Tema.Apple.AltreApp.Attivita.titoloDettaglio.tracking, disegno: .serif)
                         .foregroundColor(Colori.Attivita.dettaglioTitolo)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.vertical, 5)

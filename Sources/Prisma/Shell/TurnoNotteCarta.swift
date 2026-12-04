@@ -35,7 +35,7 @@ struct TurnoNotteWidget: View {
                     .fontCarta(11, design: .monospaced).tracking(2)
                     .foregroundColor(TemaCarta.Colore.matitaD)
                 Text(r.durata ?? (r.interrotta ? "Interrotto" : "In corso"))
-                    .fontCarta(42, weight: .medium, design: .serif).tracking(-1.2)
+                    .fontCarta(42, weight: .medium, design: .serif).spaziaturaLettere(-1.2, disegno: .serif)
                 if let i = r.inizio, let f = r.fine {
                     Text("dalle \(Formati.ora.string(from: i)) alle \(Formati.ora.string(from: f))")
                         .fontCarta(14, design: .serif, corsivo: true)

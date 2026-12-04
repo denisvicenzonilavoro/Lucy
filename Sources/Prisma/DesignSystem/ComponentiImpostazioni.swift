@@ -351,7 +351,7 @@ struct TitoloPaginaImpostazioni: View {
     private var corpo: some View {
         Text(testo)
             .font(Tema.Testo.Impostazioni.titoloPagina)
-            .tracking(Tema.Testo.Impostazioni.spaziaturaTitolo)
+            .spaziaturaLettere(Tema.Testo.Impostazioni.spaziaturaTitolo, disegno: .serif)
             .foregroundColor(Tema.Colore.inchiostro)
             .padding(.bottom, Tema.Misura.Impostazioni.sottoTitolo)
     }

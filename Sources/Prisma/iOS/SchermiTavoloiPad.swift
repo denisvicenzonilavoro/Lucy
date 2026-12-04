@@ -154,6 +154,8 @@ private struct TestataTavoloiPad: View {
     let titolo: String
     var sottotitolo: String? = nil
     var canale: Canale? = nil
+    /// Il carattere del titolo: quello del tavolo, o un altro gradino (la presa visione lo vuole semibold).
+    var carattereTitolo: Tema.Apple.Carattere = T.titolo
 
     var body: some View {
         VStack(alignment: .leading, spacing: T.spazioTestata) {
@@ -163,7 +165,7 @@ private struct TestataTavoloiPad: View {
                 .lineLimit(1)
             HStack(alignment: .center, spacing: T.spazioRighe) {
                 Text(titolo)
-                    .carattereApple(T.titolo)
+                    .carattereApple(carattereTitolo)
                     .foregroundColor(T.coloreTitolo)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
@@ -692,7 +694,9 @@ struct PresaVisioneTavoloiPad: View {
 
     var body: some View {
         FinestraTavoloiPad(scorre: false) {
-            TestataTavoloiPad(sopratitolo: "Presa visione", titolo: richiesta.titolo, sottotitolo: sottotitolo)
+            // Titolo e scritta in semibold con lo stile Carta (scelta dell'utente del 4 dicembre 2026)
+            TestataTavoloiPad(sopratitolo: "Presa visione", titolo: richiesta.titolo, sottotitolo: sottotitolo,
+                              carattereTitolo: T.titoloPresaVisione)
             // La scritta esatta, sempre quella del protocollo (la stessa del PDF)
             Text(ProtocolloTavolo.testoPresaVisione)
                 .carattereApple(T.testoPresaVisione)

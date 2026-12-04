@@ -126,7 +126,7 @@ struct ObiettiviCliente: View {
                     .foregroundColor(Tema.Colore.inchiostroSecondario)
                 Text(Formati.euro(totale))
                     .font(Tema.Testo.totale)
-                    .tracking(Tema.Testo.spaziaturaTotale)
+                    .spaziaturaLettere(Tema.Testo.spaziaturaTotale, disegno: .serif)
                     .foregroundColor(Tema.Colore.inchiostro)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)

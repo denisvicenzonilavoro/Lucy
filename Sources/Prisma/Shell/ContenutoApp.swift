@@ -282,7 +282,10 @@ struct IntestazioneApp<Azioni: View>: View {
                         .lineLimit(1)
                 }
             }
+            // Lo spazio vuoto prende solo ciò che avanza: alla pari la riga lo contava come un'altra voce e divideva lo
+            // spazio in parti uguali, così l'occhiello o un segmentato si tagliavano anche in una riga che ci stava
             Spacer(minLength: Misure.IntestazioneApp.spazio)
+                .layoutPriority(-1)
             Group {
                 PulsanteComeSiUsa(app: app)
                 azioni()

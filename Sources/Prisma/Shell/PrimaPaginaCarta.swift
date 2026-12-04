@@ -83,7 +83,7 @@ struct PrimaPaginaWidget: View {
             Text("Il Foglio di Lucy")
                 .accessibilityAddTraits(.isHeader)
                 .fontCarta(34, weight: .medium, design: .serif)
-                .tracking(-1)
+                .spaziaturaLettere(-1, disegno: .serif)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 6)
                 .overlay(alignment: .bottom) {
@@ -96,7 +96,7 @@ struct PrimaPaginaWidget: View {
 
             Text(p.titolo)
                 .fontCarta(23, weight: .medium, design: .serif)
-                .tracking(-0.4)
+                .spaziaturaLettere(-0.4, disegno: .serif)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 12)
                 .segnoCarta(.evidenzia, chiave: "prima-pagina.\(p.numero).\(p.edizione.rawValue)")

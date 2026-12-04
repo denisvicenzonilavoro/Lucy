@@ -189,7 +189,7 @@ private struct PaginaIntroduzioneVista: View {
                 VStack(alignment: .leading, spacing: m.spazio) {
                     Text(pagina.titolo)
                         .font(Tema.Testo.Guida.titoloPagina)
-                        .tracking(Tema.Testo.Guida.spaziaturaTitolo)
+                        .spaziaturaLettere(Tema.Testo.Guida.spaziaturaTitolo, disegno: .serif)
                         .foregroundColor(Tema.Colore.inchiostro)
                         .fixedSize(horizontal: false, vertical: true)
                     Text(LocalizedStringKey(pagina.testo))

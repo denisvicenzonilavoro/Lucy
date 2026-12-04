@@ -1422,7 +1422,7 @@ struct AnteprimaRicerca: View {
                         VStack(alignment: .leading, spacing: M.rigaTestoSpazio) {
                             Text(scheda.titolo)
                                 .font(Tipo.spotlightAnteprimaTitolo)
-                                .tracking(Tema.Apple.Carattere.h2.tracking)
+                                .spaziaturaLettere(Tema.Apple.Carattere.h2.tracking, disegno: .serif)
                                 .foregroundColor(Colori.Spotlight.titolo)
                                 .lineLimit(2)
                             if !scheda.sottotitolo.isEmpty {

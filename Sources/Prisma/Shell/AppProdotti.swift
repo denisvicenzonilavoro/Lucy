@@ -400,7 +400,7 @@ struct AppProdotti: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(p.nome)
                     .font(Tema.Apple.AltreApp.titoloGrande.fontLeggibile)
-                    .tracking(Tema.Apple.AltreApp.titoloGrande.tracking)
+                    .spaziaturaLettere(Tema.Apple.AltreApp.titoloGrande.tracking, disegno: .serif)
                     .foregroundColor(Tema.Apple.AltreApp.testo)
                     .lineLimit(etichetta == .sotto ? 2 : 1)
                     .fixedSize(horizontal: false, vertical: etichetta == .sotto)

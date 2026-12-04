@@ -83,8 +83,14 @@ extension Tema.Apple.Tavolo {
 
         // MARK: La presa visione
 
-        /// La scritta esatta, grande: è la cosa principale della schermata.
-        static let testoPresaVisione = Carattere(dimensione: 22, peso: .semibold, tracking: -0.4, interlinea: 1.3)
+        /// Il titolo della presa visione («Prospetto · Resoconto…»): con lo stile Carta in Newsreader semibold (600) come
+        /// la scritta qui sotto (scelta dell'utente del 4 dicembre 2026: al medio dei titoli Carta erano troppo
+        /// leggeri); con il tema Apple il titolo delle altre schermate del tavolo.
+        static var titoloPresaVisione: Carattere { newsreader(titolo, peso: .semibold) }
+        /// La scritta esatta, grande: è la cosa principale della schermata. Con lo stile Carta in Newsreader semibold.
+        static var testoPresaVisione: Carattere {
+            newsreader(Carattere(dimensione: 22, peso: .semibold, tracking: -0.4, interlinea: 1.3), peso: .semibold)
+        }
         static let coloreTestoPresaVisione = Colore.inchiostro
         /// L'area del tratto ha le proporzioni del riquadro nel PDF (300×120): 2,5 a 1.
         static let rapportoArea: CGFloat = Tema.Apple.Tavolo.PresaVisione.tratto.width / Tema.Apple.Tavolo.PresaVisione.tratto.height
@@ -110,6 +116,15 @@ extension Tema.Apple.Tavolo {
         static let spazioPulsanti: CGFloat = 12
         static let avviso = Carattere.secondario
         static let coloreAvviso = Colore.inchiostro2
+
+        /// Il gradino in Newsreader al peso dato, con lo stile Carta: da 17 pt in su `TemaCarta.disegno` porterebbe
+        /// ogni peso al medio (500) del template, il disegno serif dichiarato tiene invece il peso. Con il tema Apple
+        /// (`PRISMA_TEMA=apple`) il gradino resta com'è, in SF.
+        private static func newsreader(_ c: Carattere, peso: Font.Weight) -> Carattere {
+            guard Tema.Stile.usaCarta else { return c }
+            return Carattere(dimensione: c.dimensione, peso: peso, tracking: c.tracking, interlinea: c.interlinea,
+                             maiuscolo: c.maiuscolo, tabellare: c.tabellare, disegno: .serif, scala: c.scala)
+        }
 
         // MARK: L'ingresso (Impostazioni e schermata d'apertura)
 

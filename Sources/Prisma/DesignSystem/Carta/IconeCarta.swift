@@ -101,7 +101,7 @@ struct IconaAgendaCarta: View {
                         .foregroundColor(TemaCarta.Colore.rossoD)
                     Text(Formati.giorno.string(from: oggi))
                         .font(TemaCarta.font(dimensione: lato * 28 / 56, peso: .medium, disegno: .serif))
-                        .tracking(-lato / 56)
+                        .spaziaturaLettere(-lato / 56, disegno: .serif)
                         .foregroundColor(TemaCarta.Colore.inchiostroD)
                 }
                 .fixedSize()

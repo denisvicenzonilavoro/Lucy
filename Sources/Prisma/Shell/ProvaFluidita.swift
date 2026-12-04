@@ -9,7 +9,8 @@ import SwiftUI
 /// Misura quanto lavora il thread principale per aprire, chiudere e cambiare app, ridurre, ingrandire e spostare
 /// le finestre, bloccare e sbloccare, aprire i pannelli, cambiare aspetto e modificare i dati, con la shell vera
 /// (`ShellView`) in una finestra fuori schermo, come le istantanee. Non corregge nulla: serve a confrontare
-/// prima e dopo (la linea di base di oggi e i miglioramenti).
+/// prima e dopo (la linea di base di oggi e i miglioramenti). Il log e la tabella dicono in che stile ha misurato
+/// (`stileMisurato`): Apple sul runner di GitHub senza Metal, Carta con Newsreader sul Mac dell'utente.
 ///
 /// Per ogni azione, dopo un giro di riscaldamento («prima volta», solo l'aggiornamento), su `giri` giri
 /// (`giriPesanti` nello scenario con 200 clienti):
@@ -48,9 +49,16 @@ import SwiftUI
 enum ProvaFluidita {
     static var misura: CGSize { Istantanee.dimensione }
     /// Giri misurati per ogni azione (dopo quello di riscaldamento): con i clienti di prova e nello scenario
-    /// con 200 clienti e le app pesanti (più snello: ogni giro lì costa di più). Giri dell'avvio (stato nuovo ogni volta).
+    /// con 200 clienti e le app pesanti. Giri dell'avvio (stato nuovo ogni volta).
+    ///
+    /// Con 200 clienti 5 giri, perché la mediana sia il giro di mezzo e un giro lento della macchina di GitHub non la
+    /// sposti: con 2 giri la mediana era la media dei due, e il 3 dicembre 2026 «apri Incontri» (giri da 4982 e 2276 ms,
+    /// 3629 ms di mediana) superava il limite di 3 s, poi rilanciata faceva 1465 ms. Il limite resta 3 s. Sul runner Intel
+    /// un giro in più dello scenario costa circa 23 s (prova del 3 dicembre 2026: i tre giri delle azioni, riscaldamento
+    /// compreso, circa 72 s dei 91 dello scenario): la prova passa da circa 186 a circa 255 s, sotto i 300 s previsti
+    /// (`durataAttesa`) e lontano dai 420 s della rete di sicurezza (`limiteTempo`).
     static let giri = 3
-    static let giriPesanti = 2
+    static let giriPesanti = 5
     static let giriAvvio = 3
     // Limiti oltre i quali la prova fallisce (sulla mediana dell'aggiornamento), in secondi
     static let limiteAvvio = 8.0
@@ -95,7 +103,9 @@ enum ProvaFluidita {
         let stilePrima = Tema.Stile.attivo
         if MetalPrisma.spento { Tema.Stile.attivo = .apple }
         defer { Tema.Stile.attivo = stilePrima }
-        let sessione = SessioneFluidita()
+        // Lo stile misurato va nel log e nella tabella: chi legge i tempi sa se Newsreader c'era
+        let sessione = SessioneFluidita(stile: stileMisurato())
+        print("INFO fluidità · stile misurato: \(sessione.stile)")
         sessione.controlla(!PromemoriaMac.disponibili,
                            "Prova senza archivio, Portachiavi né permesso delle notifiche (stato non persistente, promemoria del Mac spenti)")
         // L'archivio dell'utente resta fuori portata: al posto di Application Support una cartella vuota, che alla
@@ -136,6 +146,14 @@ enum ProvaFluidita {
                 : "La prova ha scritto dove starebbe l'archivio: \(scritti.prefix(3).joined(separator: ", "))")
         }
         return sessione.concludi(uscita: uscita)
+    }
+
+    /// Lo stile in cui gira la prova, scelto in `esegui`: sul runner di GitHub senza Metal (o con `PRISMA_TEMA=apple`) il
+    /// tema Apple, dove Newsreader non si usa; sul Mac dell'utente lo stile Carta con Newsreader, o con New York al suo
+    /// posto se i file del carattere non si sono registrati (`CaratteriCarta.registrati`).
+    static func stileMisurato() -> String {
+        guard Tema.Stile.attivo == .carta else { return "Apple (Newsreader non in uso)" }
+        return CaratteriCarta.registrati ? "Carta (Newsreader)" : "Carta (Newsreader non registrato: New York al suo posto)"
     }
 
     /// Una cartella vuota nuova, impostata come Application Support per tutta la prova (nil se non si crea).
@@ -742,6 +760,8 @@ private final class BancoFluidita {
 /// Le righe misurate, gli errori e il tempo della prova.
 @MainActor
 private final class SessioneFluidita {
+    /// Lo stile misurato (`ProvaFluidita.stileMisurato`), per il log e per la tabella.
+    let stile: String
     var scenario = ""
     /// Giri misurati per azione nello scenario in corso.
     var giri = ProvaFluidita.giri
@@ -751,6 +771,10 @@ private final class SessioneFluidita {
     private var disegnoAssenteSegnalato = false
     private var noteMemoria: [String] = []
     private let inizio = CACurrentMediaTime()
+
+    init(stile: String) {
+        self.stile = stile
+    }
 
     var trascorso: Double { CACurrentMediaTime() - inizio }
 
@@ -898,6 +922,9 @@ private final class SessioneFluidita {
         var tabella: [String] = [
             "### Fluidità\(commit)",
             "",
+            // Una riga a sé, mai con «| » all'inizio: MisuraVelocita.leggi la prenderebbe per una riga della tabella
+            "Stile misurato: \(stile).",
+            "",
             "Tempi del thread principale. Mediana e massimo = aggiornamento (mediana e massimo su \(ProvaFluidita.giri) giri, "
                 + "\(ProvaFluidita.giriPesanti) con le app pesanti, dopo un giro di riscaldamento) + un disegno per azione. "
                 + "Aggiornamento = azione, run loop e impaginazione; disegno = cacheDisplay completo; "
@@ -963,8 +990,8 @@ private final class SessioneFluidita {
         }
         let mb = ProvaCarico.memoriaMB()
         let impronta = ProvaFluidita.improntaMB()
-        print("INFO fluidità: \(righe.count) misure in \(ProvaFluidita.secondi(durata)), memoria alla fine "
-            + "\(Int(mb)) MB residenti, \(Int(impronta)) MB di impronta")
+        print("INFO fluidità: \(righe.count) misure in \(ProvaFluidita.secondi(durata)) (stile misurato: \(stile)), "
+            + "memoria alla fine \(Int(mb)) MB residenti, \(Int(impronta)) MB di impronta")
         if !noteMemoria.isEmpty {
             tabella.append("Memoria: " + noteMemoria.joined(separator: " · ") + ".")
             tabella.append("")
