@@ -10,9 +10,10 @@
 #   --prove               anche le prove nel simulatore (sull'iPhone tutte, sull'iPad risorse e realtà aumentata)
 #   --senza-build         usa build/Prisma-iOS/Prisma.app già assemblata
 # La compilazione è `swift build` con la tripla del simulatore, file per file come costruisci-mac.sh, nella cartella
-# build/ios-spm (separata da .build del Mac): pesa meno sulla memoria e dopo la prima volta ricompila solo i file
-# cambiati. Non xcodebuild: sui pacchetti in release compila tutto il modulo in un colpo solo (un processo, molta
-# memoria, niente compilazione per parti), anche con SWIFT_COMPILATION_MODE=singlefile (4 dicembre 2026).
+# build/ios-spm (separata da .build del Mac): pesa meno sulla memoria. In release ricompila ogni volta tutti i
+# file (circa 13 minuti sul MacBook M1, 4 dicembre 2026), come la build del Mac. Non xcodebuild: sui pacchetti in
+# release compila tutto il modulo in un colpo solo (un processo, molta memoria, niente compilazione per parti), anche
+# con SWIFT_COMPILATION_MODE=singlefile (4 dicembre 2026).
 # I simulatori «prisma-iphone» (iPhone 17 Pro) e «prisma-ipad» (iPad Pro 13-inch M5) sono quelli del workflow: si
 # creano la prima volta sul runtime iOS più recente e poi si riusano, azzerati a ogni giro.
 set -euo pipefail
