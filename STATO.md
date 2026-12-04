@@ -6,8 +6,8 @@ Aggiornato il 4 dicembre 2026 alle 15:45. L'utente è uscito: si riprende da qui
 
 - Il ramo `carta-newsreader` porta Newsreader su titoli, numeri grandi e frasi di Lucy (stile Carta, Mac e iPad).
   Le modifiche A-F sono fatte e provate (commit `0d3a664`).
-- **Restano 3 difetti da correggere** (sotto, con la causa e la correzione proposta). Nessuna modifica al codice è
-  a metà: il lavoro sul codice riparte dalle correzioni.
+- **Restano 4 difetti** (sotto, con la causa e la correzione proposta; il primo forse è solo delle istantanee).
+  Nessuna modifica al codice è a metà: il lavoro sul codice riparte dalle correzioni.
 - Pagina provvisoria con le schermate prima e dopo e i 3 difetti segnati:
   https://claude.ai/artifact/56p4Aia7oSJ9rA4MKpnf6h (va aggiornata con la versione definitiva, stesso indirizzo;
   i file della pagina sono in `Schermate/pagina/`).
@@ -40,8 +40,8 @@ Aggiornato il 4 dicembre 2026 alle 15:45. L'utente è uscito: si riprende da qui
 - Revisione a una a una (workflow di revisori più verifica avversaria):
   - giro 1, scene 1-400 (gruppi 1-4): 20 dei 23 problemi di ieri risolti; i 3 non risolti sono il difetto 1;
     A, B, C e il testo grande a posto; trovati i difetti 2 e 3.
-  - giro 2, scene 401-796 (gruppi 5-8): vedi «Giro 2» qui sotto.
-  - L'iPad non è ancora stato rivisto a una a una.
+  - giro 2, scene 401-796 (gruppi 5-8): trovato il 4° difetto, vedi «Giro 2» qui sotto.
+  - iPad: vedi «Revisione dell'iPad» qui sotto.
 - Strumenti (fuori da git, in `Schermate/strumenti/`): `confronta` (differenze, immagini affiancate e impilate,
   riduzioni), `prepara.py` (gruppi per i revisori), `indagine-titolo/` (i programmi della ricerca sul difetto 1).
   Elenchi e risultati in `Schermate/confronto/`, i registri in `Schermate/log/`.
@@ -51,24 +51,34 @@ Aggiornato il 4 dicembre 2026 alle 15:45. L'utente è uscito: si riprende da qui
 - **Barre di scorrimento.** Nel pomeriggio era collegato un mouse (Logitech G402) e il Mac mostra le barre fisse:
   nelle schermate «dopo» le aree che scorrono sono più strette di circa 15 punti. Al prossimo giro di schermate
   lanciare l'app con le barre nascoste: aggiungere `-AppleShowScrollBars WhenScrolling` agli argomenti di
-  `Prisma --istantanee` (prima provarlo su una scena con `--solo` e controllare che le barre spariscano; se l'app
-  rifiuta l'argomento, staccare il mouse).
+  `Prisma --istantanee` (provato il 4 dicembre su `3-impostazioni-archivio`: la barra sparisce e il resto non
+  cambia).
 - **Ora vera nelle schermate.** Il saluto della scrivania (`ScrivaniaCarta.saluto`, dentro un `TimelineView`),
   l'avviso dell'incontro delle 11, l'ora nella mini Lucy e quella del tavolo leggono l'ora del Mac e non le 10:24
   fisse. Difetto vecchio delle istantanee, non di Newsreader: da sistemare a parte, con il sì dell'utente.
 
-## I 3 difetti da correggere (prossimo lavoro)
+## I difetti da correggere (prossimo lavoro; il 4° è nel «Giro 2» qui sotto)
 
 1. **Il titolo nel lettore dei documenti sale di circa 10 punti** (`LettoreDocumento.swift`, `titolo`, e lo stesso
    campo in `DettaglioDocumento.swift`). Scene: 25, 26, 68, 161, 191, 280, 1304.
-   - Causa trovata: il `TextField` di SwiftUI disegna Newsreader più in alto; lo spostamento cresce con la misura
-     (nulla a 13 punti, 10 a 24, 19 a 40). Un `Text` in Newsreader no, il `TextField` in New York no, un
-     `NSTextField` di AppKit no. Non dipendono dal kerning né dalle misure `usWin` del file. Neanche
-     `TextField(axis: .vertical)` aiuta. Programmi di prova in `Schermate/strumenti/indagine-titolo/`
-     (`xcrun swiftc -O campo3.swift -o campo3 && ./campo3 <progetto>/Sources/Prisma/Risorse/Caratteri`).
-   - Correzione proposta: mostrare il titolo come `Text` (Newsreader, al posto giusto) e passare al `TextField` solo
-     quando lo si modifica (doppio clic, come dice il commento), oppure trovare con il programma di prova un modo di
-     dare il carattere al campo che non lo sposti. Una prova in `ProvaTemaCarta` se il rimedio si può misurare.
+   - Cosa si sa (programmi di prova in `Schermate/strumenti/indagine-titolo/`, per esempio
+     `xcrun swiftc -O campo7.swift -o campo7 && ./campo7 <progetto>/Sources/Prisma/Risorse/Caratteri`):
+     - nelle istantanee (finestra fuori schermo e `cacheDisplay`, il metodo «finestra») un campo di testo dentro
+       SwiftUI disegna più in alto **ogni carattere che non è di sistema**: Newsreader, ma anche Georgia,
+       Baskerville e Hoefler. Lo spostamento cresce con la misura (nulla a 13 punti, 10 a 24, 19 a 40). Un `Text`
+       no, il campo in New York (carattere di sistema) no;
+     - succede anche con un `NSTextField` di AppKit messo in SwiftUI, ma non con un `NSTextField` da solo;
+     - con un altro metodo di cattura (`CALayer.render`, il metodo «livello») è fuori posto anche il campo in New
+       York, che sullo schermo è giusto: **quindi può essere solo un effetto delle istantanee**;
+     - non c'entrano il kerning, la dimensione ottica, le misure `usWin` del file; `.baselineOffset` sul campo non
+       ha effetto; `TextField(axis: .vertical)` è uguale.
+   - **Primo passo: guardare il titolo sullo schermo vero** con `Schermate/app/Lucy Demo dopo.app` (la build «dopo»
+     in edizione Demo, fatta come `costruisci-mac.sh --demo`: solo clienti di prova, dati in «Prisma Demo» e
+     Portachiavi suo, l'archivio vero non si tocca): Clienti › Marco Bianchi › Documenti › «Polizza Infortuni
+     famiglia». Se lì il titolo sta al suo posto, il difetto
+     1 non è dell'app: basta dirlo nella pagina (e, se si vuole, migliorare la cattura dei campi nelle istantanee).
+     Se è spostato anche lì: mostrare il titolo come `Text` e passare al campo solo durante la modifica (doppio
+     clic, come dice il commento), con una prova.
 2. **«Note di Lucy» va a capo nella finestra di Lucy stretta** (scena 55; testata di `AzioniVera` in `AppVera.swift`).
    Effetto della correzione C. Correzione proposta: `lineLimit(1)` e `fixedSize` sui pulsanti della testata e, se
    non entrano, una versione più corta con `ViewThatFits` (per esempio solo le icone), senza tornare a stringere
@@ -88,14 +98,33 @@ Dopo le correzioni (TDD: prove prima, rosse, poi verdi):
 (`Schermate/dopo/mac`, sostituendo quelle di oggi), `bash Supporto/iOS/locale.sh Schermate/dopo/ios --prove`, il
 confronto, una revisione delle scene cambiate (anche l'iPad, non ancora rivisto a una a una) e la pagina definitiva.
 
-## Giro 2 della revisione
+## Giro 2 della revisione (Mac, scene 401-796: fatto)
 
-In corso alle 15:45 di oggi: i risultati, se arrivano, sono riportati qui sotto; altrimenti va rilanciato
-(`Schermate/confronto/gruppo-mac-5.tsv` … `gruppo-mac-8.tsv`) dopo le nuove schermate.
+396 scene guardate, 21 segnalazioni: 17 c'erano già prima uguali, 2 non erano problemi, 2 confermate:
+
+- **1014-mostra-obiettivi:** in «Mostra al cliente» le righe con cifre e date delle schede degli obiettivi
+  («24.000 € di 60.000 €», «Traguardo a dicembre 2029») passano da serif a SF. È il difetto 3, in un posto nuovo:
+  ricontrollarlo dopo la correzione.
+- **4° difetto, piccolo — 1037-uso-dossier-riga-in-testa-stretta:** nella riga in testa del dossier in finestra
+  stretta sparisce «Modifica» (finisce in «Altro») e compare «37 ANNI · ARCHITETTA». Il titolo in Newsreader è più
+  stretto (133 punti invece di 150) e `ViewThatFits` in `RigaTestaDossier.swift` (righe 42-48) prova
+  `riga(sottotitolo: true, inAltro: 1)` prima di `riga(sottotitolo: false, inAltro: 0)`, al contrario del commento
+  («prima sparisce il sottotitolo, poi Modifica»). Errore vecchio che ora si vede. Correzione: scambiare le righe 44
+  e 45, poi ricontrollare la scena.
+
+Le segnalazioni «già prima» (non dipendono da Newsreader, da valutare un'altra volta con l'utente) sono in
+`Schermate/confronto/giro2.json`; quelle del giro 1 in `Schermate/confronto/giro1.json`.
+
+## Revisione dell'iPad
+
+112 schermate cambiate su 118 (identiche: tavolo pagina e neutro, apertura di notte). Revisione in corso alle 15:00
+del 4 dicembre (`Schermate/confronto/gruppo-ipad-1.tsv` e `-2.tsv`, immagini affiancate in
+`Schermate/confronto/ipad-affiancate/`): l'esito, se arriva in tempo, è qui sotto; altrimenti va rifatta dopo le
+nuove schermate.
 
 ## Cosa resta, in ordine
 
-1. Le correzioni dei 3 difetti, con le prove.
+1. Le correzioni dei difetti (1 solo se si vede sullo schermo vero; 2, 3 e 4), con le prove.
 2. Build e prove sul Mac, schermate «dopo» di Mac e iPad da rifare, confronto e revisione.
 3. La pagina definitiva, allo stesso indirizzo; poi cancellare `.claude/worktrees/prima` e
    `Schermate/log/build-xcodebuild-interrotta`.
