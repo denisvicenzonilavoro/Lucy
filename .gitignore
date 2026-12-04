@@ -3,3 +3,7 @@ Prisma.app/
 .DS_Store
 .swiftpm/
 .claude/worktrees/
+# Build per il simulatore di iPhone e iPad sul Mac (xcodebuild -derivedDataPath build/ios)
+/build/
+# Schermate prima e dopo fatte sul Mac (centinaia di MB): restano sul disco, fuori da git
+/Schermate/
