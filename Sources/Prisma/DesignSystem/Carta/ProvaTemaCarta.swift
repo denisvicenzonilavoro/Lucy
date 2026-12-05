@@ -277,9 +277,12 @@ enum ProvaTemaCarta {
         verifica.vero("Newsreader: il corpo alla sua misura resta in SF", !Car.corpo.inNewsreader())
         verifica.vero("Newsreader: con il testo molto grande il corpo diventa serif, come in main",
                       Car.corpo.scalato(1.25).inNewsreader())
+        #if os(macOS)
+        // «Mostra al cliente» c'è solo sul Mac (i suoi gettoni non esistono su iPhone e iPad)
         verifica.vero("Newsreader: in «Mostra al cliente» la barra dei capitoli è serif",
                       Tema.Apple.MostraAlCliente.Capitoli.voce.scalato(Tema.Apple.MostraAlCliente.Vista.scalaMinima)
                           .inNewsreader())
+        #endif
         verifica.vero("Newsreader: con il testo grande la lettera resta serif",
                       Car(dimensione: 17, peso: .regular, disegno: .serif).scalato(1.12).inNewsreader())
         verifica.vero("Newsreader: con il testo piccolo la lettera resta serif",
