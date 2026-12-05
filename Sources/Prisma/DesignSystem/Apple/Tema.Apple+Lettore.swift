@@ -46,6 +46,8 @@ extension Tema.Apple {
         /// Il nome del documento (24, come il titolo dei dettagli più piccoli).
         static let titolo = C(dimensione: 24, peso: .bold, tracking: -0.5)
         static let coloreTitolo = K.inchiostro
+        /// «Titolo» al posto del titolo vuoto.
+        static let coloreSegnaposto = K.inchiostro3
         static let data = C.secondario
         static let coloreData = K.inchiostro2
         static let spazioTestata: CGFloat = 6

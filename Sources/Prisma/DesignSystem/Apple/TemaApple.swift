@@ -685,8 +685,8 @@ extension Tema.Apple {
         /// Il disegno del carattere: di sistema (SF) o, per la lettera dal futuro e le frasi di Lucy, serif
         /// (Newsreader con lo stile Carta, New York sull'iPhone e sulla carta dei documenti).
         var disegno: Font.Design = .default
-        /// «Dimensione del testo» (`scalato`): moltiplica la dimensione, che resta quella del tema per scegliere
-        /// fra titolo e testo.
+        /// «Dimensione del testo» (`scalato`): moltiplica la dimensione; titolo o testo si sceglie sulla misura che ne
+        /// viene (`disegnoScelto`).
         var scala: CGFloat = 1
 
         /// Interlinea propria di SF a cui si aggiunge lo spazio fra le righe.
@@ -725,9 +725,11 @@ extension Tema.Apple {
             return TemaCarta.spaziaturaCifre(tracking, dimensione: misura, disegno: disegnoScelto.0, documento: documento)
         }
 
-        /// Disegno e peso con lo stile attivo, scelti sulla dimensione del tema (non su quella ingrandita).
+        /// Disegno e peso con lo stile attivo, scelti sulla misura disegnata (con la scala), come in main: ingrandito
+        /// (testo grande, «Mostra al cliente») un testo da 17 punti in su diventa serif. Un disegno scelto (le frasi di
+        /// Lucy) resta a ogni scala. Difetto 3 di Newsreader, decisione dell'utente del 5 dicembre 2026.
         private var disegnoScelto: (Font.Design, Font.Weight) {
-            TemaCarta.disegno(dimensione: dimensione, peso: peso, maiuscolo: maiuscolo, disegno: disegno)
+            TemaCarta.disegno(dimensione: misura, peso: peso, maiuscolo: maiuscolo, disegno: disegno)
         }
 
         /// Lo stesso gradino con le cifre tabellari.

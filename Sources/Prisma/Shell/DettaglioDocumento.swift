@@ -194,10 +194,12 @@ struct DettaglioDocumento: View {
         TestoRinviato(testo: Binding(get: { d.titolo },
                                      set: { stato.rinominaDocumento(d.id, titolo: $0, tipo: stato.documento(d.id)?.tipo ?? d.tipo) }),
                       salvaOra: { stato.salvaOra() }) { bozza in
-            TextField("Titolo", text: bozza)
+            // Fermo si legge come testo, al posto giusto (in Newsreader il campo fermo lo disegnava più in alto)
+            TextField(text: bozza, prompt: Text("")) { Text("Titolo") }
                 .textFieldStyle(.plain)
+                .campoFermoAlPosto(bozza.wrappedValue, segnaposto: "Titolo", colore: Tema.Apple.Colore.inchiostro,
+                                   coloreSegnaposto: Tema.Apple.Colore.inchiostro3)
                 .font(Tema.Testo.Documenti.titolo)
-                .foregroundColor(Tema.Apple.Colore.inchiostro)
                 .lineLimit(1)
         }
         .id(d.id)

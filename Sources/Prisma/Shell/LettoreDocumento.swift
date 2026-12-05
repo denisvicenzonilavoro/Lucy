@@ -363,10 +363,12 @@ struct LettoreDocumento: View {
         return TestoRinviato(testo: Binding(get: { stato.documento(id)?.titolo ?? "" },
                                             set: { stato.rinominaDocumento(id, titolo: $0, tipo: stato.documento(id)?.tipo ?? tipo) }),
                              salvaOra: { stato.salvaOra() }) { bozza in
-            TextField("Titolo", text: bozza)
+            // Fermo si legge come testo, al posto giusto (in Newsreader il campo fermo lo disegnava più in alto)
+            TextField(text: bozza, prompt: Text("")) { Text("Titolo") }
                 .textFieldStyle(.plain)
+                .campoFermoAlPosto(bozza.wrappedValue, segnaposto: "Titolo", colore: L.coloreTitolo,
+                                   coloreSegnaposto: L.coloreSegnaposto)
                 .carattereApple(L.titolo)
-                .foregroundColor(L.coloreTitolo)
                 .lineLimit(1)
         }
         .id(id)

@@ -1221,6 +1221,8 @@ enum ProvaCalcoli {
         ProvaStatoFinaleApple.esegui(verificaEsterna)
         // Lo stile Carta: colori del template, contrasti, stile per dispositivo, caratteri, segni a mano e grana
         ProvaTemaCarta.esegui(verificaEsterna)
+        // La riga in testa del dossier: prima sparisce il sottotitolo, poi i pulsanti passano in «Altro» (solo sul Mac)
+        ProvaRigaTestaDossier.esegui(verificaEsterna)
         // Lo scontrino: il conto di oggi del cliente e i costi di posizioni e proposte (NOVITÀ 6)
         ProvaCalcoliScontrino.esegui(verificaEsterna)
         // Il timbro: cinque controlli di coerenza della proposta con il profilo (NOVITÀ 7)

@@ -63,6 +63,8 @@ struct NotaPennaVista: View {
 /// Non c'è in modalità cliente (le note lì non si vedono comunque).
 struct PulsanteNoteVera: View {
     @Environment(StatoShell.self) private var stato
+    /// Nelle righe strette, come gli altri pulsanti, solo la matita (la scritta resta nell'aiuto e per VoiceOver).
+    @Environment(\.pulsantiSoloIcona) private var soloIcona
 
     var body: some View {
         if Tema.Stile.usaCarta && !stato.inModoCliente {
@@ -70,8 +72,11 @@ struct PulsanteNoteVera: View {
             Button {
                 stato.noteVeraAccese.toggle()
             } label: {
-                Label("Note di Lucy", systemImage: "pencil")
+                etichetta
                     .fontCarta(TemaCarta.Penna.pulsante)
+                    // Mai su due righe: se non c'è posto la riga in testa sceglie la versione con le sole icone
+                    .lineLimit(1)
+                    .fixedSize()
                     .padding(.horizontal, 13)
                     .frame(height: TemaCarta.Penna.altezzaPulsante)
                     .foregroundColor(acceso ? TemaCarta.Colore.schedaD : TemaCarta.Colore.inchiostroD)
@@ -85,6 +90,14 @@ struct PulsanteNoteVera: View {
             .accessibilityValue(acceso ? "accese" : "spente")
             .accessibilityAddTraits(.isToggle)
             .accessibilityHint("Mostra o nasconde le note di Lucy a margine")
+        }
+    }
+
+    @ViewBuilder private var etichetta: some View {
+        if soloIcona {
+            Label("Note di Lucy", systemImage: "pencil").labelStyle(.iconOnly)
+        } else {
+            Label("Note di Lucy", systemImage: "pencil").labelStyle(.titleAndIcon)
         }
     }
 }

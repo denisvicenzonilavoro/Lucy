@@ -302,8 +302,9 @@ private struct TestaFinestra: View {
             // riga che ci stava (come nell'intestazione dell'iPad, IntestazioneApp)
             Spacer(minLength: RigaTestaTema.spazio)
                 .layoutPriority(-1)
-            // Stile Carta: «Note di Vera» accende e spegne la penna (NOVITÀ 4)
+            // Stile Carta: «Note di Vera» accende e spegne la penna (NOVITÀ 4); nella riga stretta solo la matita
             PulsanteNoteVera()
+                .environment(\.pulsantiSoloIcona, soloIcona)
             // «Come si usa» non sta più in ogni riga: è il «?» della barra, per l'app davanti (migliorie d'uso 6)
             AzioniApp(app: app)
                 .environment(\.pulsantiSoloIcona, soloIcona)

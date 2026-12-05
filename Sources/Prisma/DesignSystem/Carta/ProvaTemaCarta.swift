@@ -20,6 +20,9 @@ enum ProvaTemaCarta {
         newsreader(verifica)
         istanzeConNome(verifica)
         sceltaNewsreader(verifica)
+        #if os(macOS)
+        titoloModificabile(verifica)
+        #endif
         memoriaSegni(verifica)
         grana(verifica)
     }
@@ -255,7 +258,7 @@ enum ProvaTemaCarta {
     }
 
     /// Dove va Newsreader: con lo stile Carta i serif (titoli, numeri grandi, frasi di Lucy) fuori dai documenti;
-    /// con il tema Apple (iPhone) mai. «Dimensione del testo» non trasforma il corpo in un titolo.
+    /// con il tema Apple (iPhone) mai. Titolo o testo si sceglie sulla misura disegnata (con la scala), come in main.
     private static func sceltaNewsreader(_ verifica: VerificaCalcoli) {
         typealias Car = Tema.Apple.Carattere
         let prima = Tema.Stile.attivo
@@ -269,9 +272,18 @@ enum ProvaTemaCarta {
         verifica.vero("Newsreader: il numero grande", Car.numeroGrande.inNewsreader())
         verifica.vero("Newsreader: le frasi di Lucy nelle bolle", Tema.Apple.Vera.Bolla.messaggioLucy.inNewsreader())
         verifica.vero("Newsreader: i messaggi dell'utente restano in SF", !Tema.Apple.Vera.Bolla.messaggio.inNewsreader())
-        verifica.vero("Newsreader: con il testo molto grande il corpo resta in SF", !Car.corpo.scalato(1.25).inNewsreader())
+        // Titolo o testo si sceglie sulla misura disegnata, come in main (difetto 3 di Newsreader, decisione dell'utente
+        // del 5 dicembre 2026): ingrandito il corpo diventa serif, e le frasi di Lucy restano serif a ogni scala
+        verifica.vero("Newsreader: il corpo alla sua misura resta in SF", !Car.corpo.inNewsreader())
+        verifica.vero("Newsreader: con il testo molto grande il corpo diventa serif, come in main",
+                      Car.corpo.scalato(1.25).inNewsreader())
+        verifica.vero("Newsreader: in «Mostra al cliente» la barra dei capitoli è serif",
+                      Tema.Apple.MostraAlCliente.Capitoli.voce.scalato(Tema.Apple.MostraAlCliente.Vista.scalaMinima)
+                          .inNewsreader())
         verifica.vero("Newsreader: con il testo grande la lettera resta serif",
                       Car(dimensione: 17, peso: .regular, disegno: .serif).scalato(1.12).inNewsreader())
+        verifica.vero("Newsreader: con il testo piccolo la lettera resta serif",
+                      Car(dimensione: 17, peso: .regular, disegno: .serif).scalato(0.85).inNewsreader())
         verifica("Newsreader: la scala ingrandisce la misura", Double(Car.corpo.scalato(1.25).misura), 17.5, tolleranza: 0.001)
         // Con la riga di New York le righe in Newsreader vanno a capo con il ritmo di prima, senza spazio aggiunto
         verifica.vero("Newsreader: un titolo su più righe senza spazio aggiunto fra le righe",
@@ -308,6 +320,86 @@ enum ProvaTemaCarta {
         verifica("Newsreader: con il tema Apple l'interlinea resta quella di SF",
                  Double(Car.fraseVera.spazioRighe), 19 * (1.3 - Double(Car.interlineaSistema)), tolleranza: 0.001)
     }
+
+    #if os(macOS)
+    // MARK: Il titolo modificabile (difetto 1 di Newsreader)
+
+    /// Il colore delle due barre e dell'inchiostro della misura: puri, per riconoscerli nei pixel.
+    private static let barraSopra = Color(red: 0, green: 0, blue: 1)
+    private static let barraSotto = Color(red: 1, green: 0, blue: 0)
+    private static let inchiostro = Color.black
+    private static let titoloDiProva = "Polizza Infortuni famiglia"
+
+    /// Che cosa c'è in una riga di pixel della misura.
+    private enum RigaMisura { case sopra, sotto, inchiostro, vuota }
+
+    /// Il titolo dei documenti si corregge sul posto (`TextField`). Su macOS il campo fermo disegnava Newsreader circa
+    /// 10 punti più su del suo posto (a 24 punti), sullo schermo come nelle istantanee. Con `campoFermoAlPosto` il
+    /// titolo fermo deve stare dove sta lo stesso titolo scritto come testo. Si misura come le istantanee (finestra
+    /// fuori schermo e `cacheDisplay`, che danno lo stesso spostamento dello schermo): lo spazio fra la barra sopra e il
+    /// primo inchiostro.
+    private static func titoloModificabile(_ verifica: VerificaCalcoli) {
+        MainActor.assumeIsolated {
+            let prima = Tema.Stile.attivo
+            defer { Tema.Stile.attivo = prima }
+            Tema.Stile.attivo = .carta
+            let carattere = Tema.Apple.Lettore.titolo
+            verifica.vero("Titolo modificabile: il titolo dei documenti è in Newsreader", carattere.inNewsreader())
+            let comeTesto = spazioSopra(Text(titoloDiProva).carattereApple(carattere).foregroundColor(inchiostro))
+            let fermo = spazioSopra(
+                TextField(text: .constant(titoloDiProva), prompt: Text("")) { Text("Titolo") }
+                    .textFieldStyle(.plain)
+                    .campoFermoAlPosto(titoloDiProva, segnaposto: "Titolo", colore: inchiostro, coloreSegnaposto: inchiostro)
+                    .carattereApple(carattere)
+                    .lineLimit(1))
+            guard let comeTesto, let fermo else {
+                verifica.vero("Titolo modificabile: le misure si leggono", false)
+                return
+            }
+            verifica("Titolo modificabile: fermo sta dove sta il testo (spazio sopra, in punti)",
+                     Double(fermo), Double(comeTesto), tolleranza: 1)
+        }
+    }
+
+    /// Punti fra la barra sopra e la prima riga d'inchiostro del titolo, disegnato come nelle istantanee.
+    @MainActor private static func spazioSopra(_ titolo: some View) -> CGFloat? {
+        let vista = VStack(alignment: .leading, spacing: 6) {
+            Rectangle().fill(barraSopra).frame(width: 40, height: 4)
+            titolo
+            Rectangle().fill(barraSotto).frame(width: 40, height: 4)
+        }
+        .padding(20)
+        .frame(width: 520, alignment: .leading)
+        .background(Color.white)
+        let host = NSHostingView(rootView: vista)
+        host.frame = NSRect(origin: .zero, size: host.fittingSize)
+        let finestra = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
+        finestra.contentView = host
+        host.layoutSubtreeIfNeeded()
+        guard let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds), host.bounds.height > 0 else { return nil }
+        host.cacheDisplay(in: host.bounds, to: rep)
+        let scala = CGFloat(rep.pixelsHigh) / host.bounds.height
+        func riga(_ y: Int) -> RigaMisura {
+            var scritta = false
+            for x in 0..<rep.pixelsWide {
+                guard let c = rep.colorAt(x: x, y: y)?.usingColorSpace(.sRGB) else { continue }
+                let r = c.redComponent, g = c.greenComponent, b = c.blueComponent
+                if b > 0.7 && r < 0.35 && g < 0.45 { return .sopra }
+                if r > 0.7 && g < 0.35 && b < 0.35 { return .sotto }
+                if r < 0.45 && g < 0.45 && b < 0.45 { scritta = true }
+            }
+            return scritta ? .inchiostro : .vuota
+        }
+        let righe = (0..<rep.pixelsHigh).map(riga)
+        var y = 0
+        while y < righe.count && righe[y] != .sopra { y += 1 }
+        while y < righe.count && righe[y] == .sopra { y += 1 }
+        let fineBarra = y
+        while y < righe.count && righe[y] == .vuota { y += 1 }
+        guard fineBarra > 0, y < righe.count, righe[y] == .inchiostro else { return nil }
+        return CGFloat(y - fineBarra) / scala
+    }
+    #endif
 
     /// New York, il serif di sistema, al corpo dato: il confronto per la riga di Newsreader.
     private static func newYork(_ corpo: CGFloat) -> CTFont? {

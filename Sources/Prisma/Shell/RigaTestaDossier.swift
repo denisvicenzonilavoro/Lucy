@@ -37,14 +37,27 @@ struct RigaTestaDossier: View {
     private typealias R = Tema.Apple.RigaTesta
     private typealias K = Tema.Apple.Clienti.RigaDossier
 
+    /// Una versione della riga: con o senza sottotitolo, e quante azioni sono passate in «Altro ⌄» (0 tutte intere;
+    /// 1 «Modifica»; 2 anche «Preferito», con le etichette dei canali compatte).
+    struct Versione: Hashable {
+        let sottotitolo: Bool
+        let inAltro: Int
+    }
+
+    /// Le versioni dalla più larga alla più stretta: `ViewThatFits` prende la prima che ci sta. Prima sparisce il
+    /// sottotitolo e solo dopo i pulsanti passano in «Altro» (prima c'era anche il sottotitolo con «Modifica» in
+    /// «Altro», che con il titolo in Newsreader, più stretto, scattava al posto della riga senza sottotitolo).
+    static let versioni: [Versione] = [
+        Versione(sottotitolo: true, inAltro: 0),
+        Versione(sottotitolo: false, inAltro: 0),
+        Versione(sottotitolo: false, inAltro: 1),
+        Versione(sottotitolo: false, inAltro: 2),
+    ]
+
     var body: some View {
         let _ = ContaCorpi.segna()
         ViewThatFits(in: .horizontal) {
-            riga(sottotitolo: true, inAltro: 0)
-            riga(sottotitolo: true, inAltro: 1)
-            riga(sottotitolo: false, inAltro: 0)
-            riga(sottotitolo: false, inAltro: 1)
-            riga(sottotitolo: false, inAltro: 2)
+            ForEach(Self.versioni, id: \.self) { riga($0) }
         }
         // «Nuovo cliente» torna con «‹ Rubrica», ma ⌘N resta anche nel dossier (come con la testata di Clienti)
         .background {
@@ -75,22 +88,21 @@ struct RigaTestaDossier: View {
 
     // MARK: La riga
 
-    /// Una delle versioni della riga. `inAltro`: 0 tutte le azioni intere; 1 «Modifica» in «Altro»; 2 anche «Preferito»
-    /// e le etichette dei canali compatte.
-    private func riga(sottotitolo: Bool, inAltro: Int) -> some View {
+    /// Una delle versioni della riga (`Versione`).
+    private func riga(_ versione: Versione) -> some View {
         HStack(alignment: .center, spacing: R.spazio) {
             Text(titolo)
                 .carattereApple(R.titolo)
                 .foregroundColor(attiva ? R.coloreTitolo : R.coloreTitoloSpento)
                 .lineLimit(1)
-            if sottotitolo, !testoSottotitolo.isEmpty {
+            if versione.sottotitolo, !testoSottotitolo.isEmpty {
                 Text(testoSottotitolo)
                     .carattereApple(R.sottotitolo)
                     .foregroundColor(R.coloreSottotitolo)
                     .lineLimit(1)
             }
             Spacer(minLength: R.spazio)
-            azioni(inAltro: inAltro)
+            azioni(inAltro: versione.inAltro)
         }
     }
 

@@ -80,8 +80,8 @@ private struct ModificatoreSpaziaturaLettere: ViewModifier {
 
 extension Tema.Apple.Carattere {
     /// Lo stesso gradino ingrandito: dimensione e spaziatura delle lettere per la scala. Disegno, interlinea,
-    /// maiuscolo e cifre restano come sono, e titolo o testo si sceglie sempre sulla dimensione del tema: con
-    /// «Dimensione del testo» grande il corpo non diventa un titolo.
+    /// maiuscolo e cifre restano come sono; titolo o testo si sceglie sulla misura ingrandita, come in main (un
+    /// disegno scelto, come le frasi di Lucy, resta a ogni scala).
     func scalato(_ scala: CGFloat) -> Tema.Apple.Carattere {
         guard scala != 1 else { return self }
         var c = self

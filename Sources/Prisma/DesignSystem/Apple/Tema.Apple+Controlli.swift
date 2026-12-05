@@ -12,6 +12,9 @@ extension Tema.Apple {
         static let manopola = Color.white
         /// Controllo disattivato: opacità dell'insieme (il template non ne ha; scelta del porting).
         static let opacitaDisattivato: Double = 0.4
+        /// Il testo di un campo fermo disattivato (`campoFermoAlPosto`, sola lettura): come il campo di testo
+        /// disattivato di macOS, che porta l'inchiostro a circa il 70% (misurato il 5 dicembre 2026).
+        static let opacitaCampoFermoDisattivato: Double = 0.7
 
         /// `.seg` (§2.8).
         enum Segmentato {
