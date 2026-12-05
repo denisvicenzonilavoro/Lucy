@@ -2,6 +2,11 @@
 
 Aggiornato il 5 dicembre 2026 in serata: si riprende da qui.
 
+**Fermo in un punto sicuro il 5 dicembre alle 20:10:** niente a metà. Backup fatto e verificato, Lucy con Newsreader
+installata in `/Applications/Lucy.app` e aperta senza errori, nessuna compilazione o simulatore in corso, tutto
+salvato e mandato su GitHub (ramo `carta-newsreader`). Nulla unito in main. Si riprende quando l'utente ha provato
+Newsreader nell'app e dà il sì (vedi «Cosa resta», punto 3).
+
 ## In breve
 
 - Il ramo `carta-newsreader` porta Newsreader su titoli, numeri grandi e frasi di Lucy (stile Carta, Mac e iPad).
