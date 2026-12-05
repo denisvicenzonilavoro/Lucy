@@ -15,10 +15,16 @@ Aggiornato il 5 dicembre 2026 in serata: si riprende da qui.
 - Il commit `2721259` non compilava per iPhone e iPad (una prova nuova usa «Mostra al cliente», che c'è solo sul
   Mac): corretto mettendo quella prova solo sul Mac (`ProvaTemaCarta.swift`), iPhone e iPad compilati e prove
   verdi, commit successivo.
-- **Newsreader non entra in main senza il sì dell'utente.** Il controllo finale su GitHub si lancia solo prima di
-  unire in main.
-- La copia del ramo di partenza per il «prima» (`.claude/worktrees/prima`, main al commit `5af4605`) si cancella solo
-  dopo che l'utente ha visto la pagina definitiva.
+- **5 dicembre sera: Newsreader installato sul Mac dell'utente per provarlo** prima di unire. Prima un backup
+  completo, verificato file per file (30 su 30 identici): `~/Backup Lucy/Lucy prima di Newsreader 2026-12-05 19.59/`
+  con `Dati di Lucy.zip` (tutta `~/Library/Application Support/Prisma`), le preferenze `local.prisma.plist` e un
+  LEGGIMI per tornare indietro (le chiavi restano nel Portachiavi). In Applicazioni non c'era nessuna Lucy; ora c'è
+  `/Applications/Lucy.app` con la build delle 19:55 del ramo (nell'app il commit risulta `2721259`, ma il codice è
+  quello di `f84d2da`: la correzione della prova era già nella copia di lavoro). Vecchie copie di Prisma.app restano
+  in `~/Documents/Prisma` e `~/Documents/GitHub/Prisma` (non toccate).
+- **Newsreader non entra in main senza il sì dell'utente**, che lo dà dopo averlo provato.
+- La copia per il «prima» (`.claude/worktrees/prima`) è stata tolta il 5 dicembre con il sì dell'utente: spostata nel
+  Cestino (`copia-prima-lucy-5dic`, 2,9 GB) e tolta dall'elenco di git (`git worktree prune`).
 
 ## Fatto il 4 dicembre (tutto sul Mac dell'utente)
 
@@ -162,10 +168,13 @@ rivedere le scene che cambiano.
 ## Cosa resta, in ordine
 
 1. ~~Schermate, confronto, revisione~~ e ~~pagina definitiva~~: fatti il 5 dicembre.
-2. Dopo che l'utente ha visto la pagina definitiva: cancellare (spostare) `.claude/worktrees/prima` e
+2. ~~Cancellare `.claude/worktrees/prima`~~ (fatto il 5 dicembre); resta da togliere
    `Schermate/log/build-xcodebuild-interrotta`.
-3. Solo con il sì dell'utente: controllo finale su GitHub
-   (`gh workflow run build.yml --ref carta-newsreader -f completa=false`) e unione di Newsreader in main.
+3. Solo con il sì dell'utente, dopo che ha provato Newsreader nell'app: **controllo finale sul Mac dell'utente, con
+   una copia pulita del ramo e solo per il Mac, non sui Mac di GitHub** (decisione dell'utente del 5 dicembre 2026,
+   per questo ramo al posto del controllo su GitHub Actions del CLAUDE.md). In pratica: una copia nuova del ramo in
+   `.claude/worktrees/` (`git worktree add`, all'ultimo commit di `carta-newsreader`), lì
+   `bash Supporto/costruisci-mac.sh --prove`, e se è verde l'unione di Newsreader in main.
 4. **Lavoro separato, dopo Newsreader** (chiesto dall'utente il 5 dicembre 2026, su un ramo suo):
    - le etichette tagliate nella ciambella «Ripartizione per area» («In…», «Ris…», «Li…»; in
      `Shell/AppPosizioni.swift` e `Shell/PortafoglioPosizioni.swift`);
